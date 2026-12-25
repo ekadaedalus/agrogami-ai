@@ -1,6 +1,6 @@
 # Claims register
 
-Allowed statuses: PLANNED, IMPLEMENTED, TESTED, DEMONSTRATED_WITH_SAMPLE_DATA, DEMONSTRATED_WITH_SYNTHETIC_DATA, BLOCKED_EXTERNAL_DEPENDENCY, UNSUPPORTED. Status reflects the evidence in the final column; no real-data claim is implied by synthetic results.
+Allowed statuses: PLANNED, IMPLEMENTED, TESTED, DEMONSTRATED_WITH_SAMPLE_DATA, DEMONSTRATED_WITH_SYNTHETIC_DATA, BLOCKED_EXTERNAL_DEPENDENCY, UNSUPPORTED. Status reflects the evidence in the final column; no real-data claim is implied by synthetic results. Sections are dated. The newest one, 25 December 2026, is at the end and wins where two rows disagree.
 
 | Claim | Status | Evidence / boundary |
 |---|---|---|
@@ -10,12 +10,12 @@ Allowed statuses: PLANNED, IMPLEMENTED, TESTED, DEMONSTRATED_WITH_SAMPLE_DATA, D
 | Deterministic duplicate, receipt/SMS, reversal and receivable reconciliation | TESTED | tests/unit/test_reconciliation.py; test_features.py; test_safety_edges.py |
 | SQLite persistence, separate audit attributes and atomic correction lineage | TESTED | tests/integration/test_storage.py |
 | PostgreSQL schema compatibility | TESTED | DDL compilation only in test_storage.py; live execution unverified |
-| Live PostgreSQL operation | PLANNED | Requires configured server and optional driver; not run |
+| Live PostgreSQL operation | PLANNED at the time; superseded 2026-12-24 (see “Live server” at the end) | Requires configured server and optional driver; not run at the time |
 | Deterministic 30/60/90-day as-of features and null/coverage behavior | TESTED | tests/unit/test_features.py; test_safety_edges.py |
 | Daily balance observations without invented cash transactions | TESTED | test_safety_edges.py::test_daily_balances_need_no_invented_cash_movements |
 | Synthetic end-to-end storage/reconciliation/features | DEMONSTRATED_WITH_SYNTHETIC_DATA | 20 parameterized cases in tests/integration/test_pipeline.py; reopened SQLite round trips |
 | Deterministic safe synthetic scenarios | TESTED | tests/unit/test_fixtures.py; sample_data/synthetic_events.json |
-| Real provider-template parsing or model extraction accuracy | BLOCKED_EXTERNAL_DEPENDENCY | Requires consented examples, verified templates and annotations |
+| Real provider-template parsing or model extraction accuracy | BLOCKED_EXTERNAL_DEPENDENCY | Requires consented examples from many people, verified templates and annotations. One consenting person's bKash records were read later; see the last section |
 | Real-world feature validity and underwriting effectiveness | BLOCKED_EXTERNAL_DEPENDENCY | Requires consented longitudinal evidence and outcomes |
 | Real financial TrOCR/LayoutLMv3/DeBERTa checkpoints and linked-outcome risk models | BLOCKED_EXTERNAL_DEPENDENCY | Adapters/scaffolds exist; actual annotated data/checkpoints absent |
 | Real calibration, explanation and fairness validation | BLOCKED_EXTERNAL_DEPENDENCY | Utilities exist; representative trained model/evaluation data absent |
@@ -24,7 +24,7 @@ Allowed statuses: PLANNED, IMPLEMENTED, TESTED, DEMONSTRATED_WITH_SAMPLE_DATA, D
 | Predictive performance, fairness, latency or production-readiness claims | UNSUPPORTED | No supporting empirical evaluation |
 | Public demo/video proof or external MCP reuse | Superseded | See the deployment section and docs/evidence/mcp-invocations.md |
 
-Verified complete default test run and per-subsystem counts are recorded in docs/codex-handoff.md. Synthetic pipeline tests are software evidence, not dataset/model metrics.
+Test runs are recorded in docs/build-status.md. Synthetic pipeline tests are software evidence, not dataset/model metrics.
 
 ## Second-pass component evidence
 
@@ -48,7 +48,7 @@ Verified complete default test run and per-subsystem counts are recorded in docs
 | Python 3.14 numerical backend compatibility | TESTED | docs/dependency-compatibility.json; import/native smoke checks and pip check passed |
 | Optional transformer dependency compatibility | IMPLEMENTED | Python 3.14 wheel-resolution dry run succeeds; stack/checkpoint execution not tested |
 
-Historical second-pass default suite: **223 passed, 3 heavy checkpoint tests deselected** on Python 3.14.8. Original **107 tests separately reconfirmed**. No large model download or real-data evaluation occurred. See build-status.md and the second-pass handoff for counts and exact boundaries.
+Historical second-pass default suite: **223 passed, 3 heavy checkpoint tests deselected** on Python 3.14.8. Original **107 tests separately reconfirmed**. No large model download or real-data evaluation occurred. See build-status.md for counts.
 
 ## Local completion evidence
 
@@ -64,14 +64,14 @@ Historical second-pass default suite: **223 passed, 3 heavy checkpoint tests des
 | Local API/UI/Prism process runtime | DEMONSTRATED_WITH_SYNTHETIC_DATA | scripts.verify_local_runtime executed successfully; official SDK reads, owned process-tree stop and temporary-storage cleanup |
 | Updated presentation with local API/UI/Prism smoke | DEMONSTRATED_WITH_SYNTHETIC_DATA | 2026-10-04 existing verifier exercised via in-memory harness on OS-assigned unused loopback ports after default ports were occupied; official SDK reads and owned-process/storage cleanup passed; no public deployment |
 | Synthetic correction/recomputed features/immutable snapshots | DEMONSTRATED_WITH_SYNTHETIC_DATA | live smoke plus HTTP client/UI tests preserve old records and reference new event versions |
-| Docker artifacts and local run helpers | IMPLEMENTED | Dockerfile/compose/ignore/healthchecks and relative PowerShell helpers; Docker unavailable, no build/runtime proof |
+| Docker artifacts and local run helpers | IMPLEMENTED at the time; superseded 2026-12-24 (see “Live server” at the end) | Dockerfile/compose/ignore/healthchecks and relative PowerShell helpers; Docker unavailable on the development computer |
 | External Codex/Claude MCP client reuse | DEMONSTRATED_WITH_SYNTHETIC_DATA | Codex and Claude Code each called `get_evidence_ledger` over Streamable HTTP for synthetic applicants; see docs/evidence/mcp-invocations.md. Internal official SDK tests are separate evidence |
 | Public deployment/video/proof links | PLANNED at the time; superseded 2026-10-20 (see “Public synthetic deployment” below) | No public target/credentials/URL or video provided/performed at the time. Video: https://youtu.be/DRZB9UrpXwc |
 | Representative borrower risk/calibration/fairness/latency validation | BLOCKED_EXTERNAL_DEPENDENCY | No real financial checkpoints, representative linked mature outcomes or annotations |
 
 Historical local-completion suite: **251 passed, 3 heavy tests deselected**, Python 3.14.8. Historical (pre-remediation) full default suite, 2026-10-05: **253 passed, 3 heavy tests deselected in 46.67s** on Python 3.14.8, including **30 local-product cases**. All original foundation and second-pass cases remain green. The command used `-p no:cacheprovider --basetemp <fresh system temporary directory>` to bypass workspace temporary/cache ACL failures; only configured optional heavy tests were deselected. Tests are software evidence, not real-world underwriting/accuracy/fairness proof.
 
-## Final freeze pass — 2026-10-05 (current)
+## Final freeze pass — 2026-10-05
 
 | Claim | Status | Evidence / boundary |
 |---|---|---|
@@ -86,7 +86,7 @@ Historical local-completion suite: **251 passed, 3 heavy tests deselected**, Pyt
 | scripts/prepare_demo.py fresh SYNTHETIC scenario; earlier scenarios unchanged | TESTED | tests/test_demo_tooling.py; executed 2026-10-05 with SHA-256 before/after comparison |
 | Local FastAPI, Streamlit and authenticated Streamable HTTP Prism runtime | DEMONSTRATED_WITH_SYNTHETIC_DATA | scripts.verify_local_runtime on OS-assigned ports, 2026-10-05; official SDK reads; owned-process/storage cleanup |
 | Tested dependency snapshot | IMPLEMENTED | constraints-tested.txt: pip freeze of the tested Python 3.14.8 / Windows environment; optional constraints, not a lock |
-| Docker configuration | IMPLEMENTED | Docker not installed on the tested host; no config/build/run evidence |
+| Docker configuration | IMPLEMENTED at the time; superseded 2026-12-24 (see “Live server” at the end) | Docker not installed on the development computer; no config/build/run evidence at the time |
 | External Codex/Claude MCP invocation | DEMONSTRATED_WITH_SYNTHETIC_DATA | Recorded in docs/evidence/mcp-invocations.md |
 | CloudCamp BD MCP (external, competition guidance) | DEMONSTRATED | Claude Code read `cloudcamp://knowledge-base` over Streamable HTTP on 2026-10-19; no product data sent (docs/evidence/mcp-invocations.md) |
 | Public deployment | PLANNED at the time; superseded 2026-10-20 (see “Public synthetic deployment” below) | No target, URL or deployment performed |
@@ -110,11 +110,11 @@ Historical local-completion suite: **251 passed, 3 heavy tests deselected**, Pyt
 
 Scored-demo pass default suite: **477 passed, 3 optional heavy tests deselected** on Python 3.14.8 (the 460 earlier cases unchanged plus 17 in tests/test_synthetic_demo.py).
 
-Current verified default suite, 2026-10-20: **480 passed, 3 optional heavy tests deselected** on Python 3.14.8 (`.\.venv\Scripts\python.exe -m pytest -q`); `pip check` clean. The 2026-10-05 freeze-pass count of 460 and other earlier counts are historical.
+Verified default suite on 2026-10-20: **480 passed, 3 optional heavy tests deselected** on Python 3.14.8 (`.\.venv\Scripts\python.exe -m pytest -q`); `pip check` clean. The 2026-10-05 freeze-pass count of 460 and other earlier counts are historical.
 
 ## Public synthetic deployment — 2026-10-20
 
-This section supersedes the earlier PLANNED public-deployment rows.
+This section supersedes the earlier PLANNED public-deployment rows. It describes the first public version, which ran on a development computer with a read-only viewer code. The current one is under “Live server” at the end.
 
 | Claim | Status | Evidence |
 |---|---|---|
@@ -131,7 +131,7 @@ This section supersedes the earlier PLANNED public-deployment rows.
 | Bangla/English UI interface strings | TESTED | tests/unit/test_ui_i18n.py (key parity, no empty strings, English fallback, matching placeholders, unchanged page/scenario identifiers, AppTest language switch that keeps the selected applicant, credential, page and session). Interface text only; translations drafted with Claude Code and reviewed by a native speaker on the team (2026-11-19, team-attested; docs/screenshots/bangla-ui.png shows the Bangla Assessment page); no Bangla OCR, numeral or khata claim |
 | Project favicon on the Streamlit UI, /docs and /api/docs | TESTED | tests/unit/test_ui_assets.py; the wheel build includes agrogami/ui/assets/favicon.png. Presentation only; OpenAPI schema and API responses unchanged |
 
-Current verified default suite, 2026-11-08: **491 passed, 3 optional heavy tests deselected** on Python 3.14.8 (`.\.venv\Scripts\python.exe -m pytest -q`): the 480 earlier cases unchanged plus 11 new UI localization/asset cases. A local Streamlit run (isolated port, no API, not tunnelled) was driven in headless Edge: both languages rendered, switching kept the selected applicant, credential and page, and the tab icon was the new favicon. No native-speaker review had happened at that point; the team completed it on 2026-11-19.
+Verified default suite on 2026-11-08: **491 passed, 3 optional heavy tests deselected** on Python 3.14.8 (`.\.venv\Scripts\python.exe -m pytest -q`): the 480 earlier cases unchanged plus 11 new UI localization/asset cases. A local Streamlit run (isolated port, no API, not tunnelled) was driven in headless Edge: both languages rendered, switching kept the selected applicant, credential and page, and the tab icon was the new favicon. No native-speaker review had happened at that point; the team completed it on 2026-11-19.
 
 ## Commercial model — 2026-11-18
 
@@ -140,9 +140,78 @@ Business hypotheses stated in the submission (Public Summary and Solution Descri
 | Claim | Status | Evidence / boundary |
 |---|---|---|
 | Buyer is the lender (microfinance institutions and SME lending desks), not the borrower | PLANNED | Hypothesis; no customer interview or contract recorded |
-| Market of about 700 licensed microfinance institutions serving some 4.2 million microenterprise borrowers | PLANNED | Hypothesis; source figures not recorded in this repository |
-| Price of Tk 100 per completed assessment, about one credit-bureau inquiry; no charge when the score is withheld | PLANNED | Hypothesis; no pricing test or bureau-fee source recorded |
+| Market of about 700 licensed microfinance institutions serving some 4.2 million microenterprise borrowers | PLANNED; superseded 2026-12-24 | Source never recorded. `/pitch` uses 906 registered institutions (The Financial Express, 5 Dec 2026) and about 3.6 million microenterprises served in FY2021 (ADB project 51269-003, Oct 2022). Links: frontend/src/components/trust/pitch.json |
+| Price of Tk 100 per completed assessment, about one credit-bureau inquiry; no charge when the score is withheld | PLANNED | Hypothesis; no pricing test. Bureau fee for comparison: one bank lists Tk 100 (Jamuna Bank schedule of charges, linked in pitch.json) |
 | 250-borrower pilot with a first microfinance partner | PLANNED | Hypothesis; partner not yet signed |
 | Evidence-backed assessment in under 10 minutes | PLANNED | Pilot target only; no latency measured (see the latency row above) |
 | Path: synthetic prototype → partner loan-book backtest → 250-borrower pilot → paid rollout | PLANNED | Only the synthetic prototype exists today |
 | Default test suite runs in CI on GitHub Actions (windows-latest, Python 3.14.8, wheels only, constraints-tested.txt) | TESTED | .github/workflows/tests.yml; first run on PR #1, 2026-11-19: 491 passed, 3 deselected, as read from the job log by the team (https://github.com/ekadaedalus/agrogami-ai/actions/runs/44539496772). Windows only; no macOS/Linux job; no secrets or model downloads |
+
+## Synthetic model evaluation, cross-dataset test and synthetic fairness-audit mechanics — 2026-12-06
+
+All rows below are synthetic software evidence. Labels come from the documented synthetic rule; nothing here is real repayment performance, underwriting validation, calibration validity, transfer to real borrowers or fairness evidence. The existing rows "Predictive performance, fairness, latency or production-readiness claims: UNSUPPORTED" and "Real calibration, explanation and fairness validation: BLOCKED_EXTERNAL_DEPENDENCY" are unchanged.
+
+| Claim | Status | Evidence / boundary |
+|---|---|---|
+| Shipped SYNTHETIC_DEMO models reproduce data/synthetic/metrics.json | DEMONSTRATED_WITH_SYNTHETIC_DATA | scripts/evaluate_models.py gate, recomputed through the backend per-row path: LightGBM 0.748664/0.113264, logistic 0.743701/0.114223, XGBoost 0.744107/0.114749 (calibrated AUC/Brier, canonical test) |
+| Five-seed, five-fold, ROC, fit-curve, ablation and TreeSHAP evaluation report | DEMONSTRATED_WITH_SYNTHETIC_DATA | data/evaluation/report.json (`agrogami.evaluation-report.v1`, scope SYNTHETIC_DEMO) and oof_predictions.json; src/agrogami/evaluation/; tests/unit/test_evaluation_metrics.py, test_evaluate_models_script.py. Five-seed ROC-AUC ≈ 0.70 ± 0.03 for all three models; differences between models are within one SD |
+| Cross-dataset generalisation (A default seed 20261016, B default seed 20261206, C `stressed` profile seed 20261207) | DEMONSTRATED_WITH_SYNTHETIC_DATA | report.json `cross_dataset`; data/synthetic_b, data/synthetic_shifted (generator `--profile`; default profile byte-identical, tests/unit/test_population_profiles.py). Same generator and label rule throughout: shows no memorisation of one sample and behaviour under a trait shift only |
+| Synthetic fairness-audit mechanics (independent and stability-correlated synthetic attributes) | DEMONSTRATED_WITH_SYNTHETIC_DATA | scripts/audit_synthetic_fairness.py → data/evaluation/audit_groups.json (separate file, never model features), fairness_audit.json, AUDIT_GROUPS_DATA_CARD.md; tests/unit/test_fairness_audit.py. Audit mechanics on synthetic audit attributes: not fairness evidence. Real-data fairness: awaiting data |
+| Evaluation report on the "Fairness & Evaluation" page | TESTED | GET /api/v1/evaluation/report (viewer-readable aggregate synthetic numbers; 404 → "not evaluated"); GET /api/v1/evaluation/fairness-audit (reviewer/admin only); English and Bangla AppTest cases in tests/integration/test_local_product.py. Bangla strings for this section are drafted by Claude Code and not yet reviewed by a native speaker |
+
+## Web product pages — 2026-12-24
+
+Synthetic applicants only. None of these rows is evidence about real borrowers or lenders.
+
+| Claim | Status | Evidence / boundary |
+|---|---|---|
+| Borrower home, loan monitoring, seasonal income and remittances | DEMONSTRATED_WITH_SYNTHETIC_DATA | tests/product/borrower; two made-up people. Limits were chosen by hand and are not validated. No score changes |
+| bKash statement and SMS check, nothing stored | TESTED | tests/product/channels; invented files only |
+| Lender trial key with limits | TESTED | tests/product/channels; nobody verifies the lender's name |
+| Telegram demo bot | TESTED | Against an invented Telegram server only; never run on the real one |
+| M-PESA (Kenya) message reading | TESTED | Invented messages after wording published by developers; not compared with real messages |
+| Officer chat with citations over Prism | DEMONSTRATED_WITH_SYNTHETIC_DATA | tests/product/chat with a fake model; six real Gemini questions, two answered |
+| Prism as a separate process | TESTED | test_local_product.py::test_prism_as_its_own_process_checks_credentials_and_reads |
+| Model card, pitch, status and policy pages | TESTED | tests/product/trust; frontend/tests/trust.test.tsx. No lawyer has reviewed the policies |
+
+## State on 25 December 2026
+
+“Reported by the team” means that the number comes from the team and cannot be checked from this repository alone.
+
+### Live server
+
+| Claim | Status | Evidence / boundary |
+|---|---|---|
+| The web app, the public demo and the API are online at https://agrogami.jmmn.tech | DEMONSTRATED_WITH_SYNTHETIC_DATA | Checked from outside on 2026-12-25: the open pages, `/docs`, `/api/docs` and `/api/v1/demo/applicants` answer 200; `/ready` reports the risk model as loaded. No uptime promise |
+| Docker and PostgreSQL run on the Azure server | DEMONSTRATED_WITH_SYNTHETIC_DATA | Reported by the team, checked 2026-12-24 (frontend/src/components/trust/status.json). Not visible from outside without a code. Steps: docs/deployment.md |
+| Applicant data needs an access code on the public server | DEMONSTRATED_WITH_SYNTHETIC_DATA | Without a code, `/api/v1/evidence/applicants`, `/api/v1/operations/status` and `/api/v1/trust/real-records` answer 401 (2026-12-25). The four demo applicants and what a trial key can read are open on purpose |
+| Limit on wrong access codes: 10 for each address, then up to 15 minutes | TESTED | src/agrogami/attempts.py; tests/integration/test_access_control_and_log.py. Counts are kept in memory and start again after a restart |
+| Load test: 1,552 requests in 30 seconds, 10 visitors at once, 0 errors | DEMONSTRATED_WITH_SYNTHETIC_DATA | Reported by the team. Tool: deploy/load_test.py. The result file is not in this repository. One short test; it does not show behaviour with many more visitors |
+| Backup and recovery | PLANNED | Steps are in docs/deployment.md; never tested |
+
+### Real records of one consenting co-owner
+
+The person is not named anywhere. No score was given, and nothing was sent to an AI service.
+
+| Claim | Status | Evidence / boundary |
+|---|---|---|
+| 68 of 68 real bKash SMS were read | DEMONSTRATED_WITH_SAMPLE_DATA | Reported by the team; script scripts/count_real_records.py. One person only. The records are private, so the count cannot be repeated from this repository |
+| 87 statement transactions, January to December 2026. All 53 SMS from that period matched, and 15 older SMS had nothing to compare | DEMONSTRATED_WITH_SAMPLE_DATA | Reported by the team; same script and limits. One payment can send two SMS, so the counts do not match one to one |
+| 35 of 42 outgoing payments on that statement had no SMS | DEMONSTRATED_WITH_SAMPLE_DATA | Reported by the team. One person's statement; it says nothing about how common this is |
+| The records are masked and open only with the admin code | TESTED | scripts/mask_real_records.py; src/agrogami/api/routers/trust.py; tests/product/trust/test_real_records.py. The tests use invented records |
+| The readers work for other people's messages | UNSUPPORTED | No other real records were read |
+
+### Product
+
+| Claim | Status | Evidence / boundary |
+|---|---|---|
+| Public demo with four made-up applicants, no code needed | DEMONSTRATED_WITH_SYNTHETIC_DATA | src/agrogami/demo; tests/product/demo; live on 2026-12-25 |
+| A borrower shares chosen parts for 1 to 90 days, each lender view is logged, and sharing can be stopped | TESTED | src/agrogami/lending/sharing.py; tests/product/lending/test_lending.py. Made-up applicants only. Borrowers have no sign-in of their own |
+| Signed passports with an end date and a QR check | TESTED | src/agrogami/lending/passport.py; tests/product/lending/test_lending.py |
+| Only the officer chat uses a generative model | TESTED | The Gemini calls are in src/agrogami/chat only; tests/product/chat. Made-up applicants only |
+| Bangla text of the web app was reviewed by a native speaker | IMPLEMENTED | Reported by the team, 25 December 2026 (frontend/messages/en/trust.json) |
+| Readers for five public datasets | TESTED | src/agrogami/datasets.py; tests/unit/test_dataset_adapters.py uses invented files. None was downloaded or evaluated |
+| A real lender uses Agrogami | UNSUPPORTED | None has |
+| Legal review, outside security review | PLANNED | Neither has happened |
+
+Default suite on this date: 888 passed, 18 skipped, 3 left out.

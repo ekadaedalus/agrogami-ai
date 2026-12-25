@@ -1,0 +1,124 @@
+{
+  "scope": "SYNTHETIC_DEMO",
+  "dataset_id": "SYNTHETIC-agrogami-population-synthetic-population-v1-seed20261016-n2000",
+  "primary_model": "lightgbm",
+  "test_rows": 400,
+  "test_defaults": 62,
+  "seeds": 5,
+  "models": [
+    {
+      "name": "logistic",
+      "auc": "0.744",
+      "brier": "0.114",
+      "seed_auc": {
+        "mean": "0.702",
+        "sd": "0.028"
+      }
+    },
+    {
+      "name": "lightgbm",
+      "auc": "0.749",
+      "brier": "0.113",
+      "seed_auc": {
+        "mean": "0.700",
+        "sd": "0.027"
+      }
+    },
+    {
+      "name": "xgboost",
+      "auc": "0.744",
+      "brier": "0.115",
+      "seed_auc": {
+        "mean": "0.700",
+        "sd": "0.027"
+      }
+    }
+  ],
+  "primary_metrics": {
+    "roc_auc": {
+      "mean": "0.700",
+      "sd": "0.027"
+    },
+    "recall": {
+      "mean": "0.535",
+      "sd": "0.105"
+    },
+    "precision": {
+      "mean": "0.291",
+      "sd": "0.060"
+    },
+    "accuracy": {
+      "mean": "0.709",
+      "sd": "0.076"
+    },
+    "brier": {
+      "mean": "0.119",
+      "sd": "0.004"
+    }
+  },
+  "flag_nobody_accuracy": "0.845",
+  "auc_percent": "70",
+  "average_risk_brier": "0.131",
+  "datasets": [
+    {
+      "name": "A",
+      "rows": 2000,
+      "default_rate": "15.5%",
+      "auc": {
+        "mean": "0.700",
+        "sd": "0.027"
+      },
+      "rule_auc": "0.806"
+    },
+    {
+      "name": "B",
+      "rows": 2000,
+      "default_rate": "14.3%",
+      "auc": {
+        "mean": "0.707",
+        "sd": "0.008"
+      },
+      "rule_auc": "0.783"
+    },
+    {
+      "name": "C",
+      "rows": 2000,
+      "default_rate": "27.6%",
+      "auc": {
+        "mean": "0.717",
+        "sd": "0.004"
+      },
+      "rule_auc": "0.832"
+    }
+  ],
+  "features": [
+    {
+      "name": "payment_punctuality",
+      "share": "33%"
+    },
+    {
+      "name": "net_external_cash_flow",
+      "share": "26%"
+    },
+    {
+      "name": "inflow_cv",
+      "share": "21%"
+    },
+    {
+      "name": "external_inflow_total",
+      "share": "9%"
+    },
+    {
+      "name": "external_outflow_total",
+      "share": "6%"
+    },
+    {
+      "name": "active_day_share",
+      "share": "5%"
+    },
+    {
+      "name": "median_payment_delay_days",
+      "share": "0%"
+    }
+  ]
+}

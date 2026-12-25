@@ -8,6 +8,12 @@ model_cache
 uploads
 .streamlit/secrets.toml
 .vscode/mcp.json
+.mcp.json
+mcp.json
+audit
+frontend
+tests
+**/node_modules
 __pycache__
 **/__pycache__
 .pytest_cache
@@ -16,6 +22,7 @@ __pycache__
 *.sqlite*
 *.log
 *.egg-info
+**/*.egg-info
 build
 dist
 .codex

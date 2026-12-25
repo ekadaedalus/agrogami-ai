@@ -1,0 +1,257 @@
+{
+  "applicant": "Applicant",
+  "applicants": {
+    "rahim": "Rahim, furniture workshop",
+    "abstention": "One message only, not enough evidence",
+    "patterns": "Tailoring shop, patterns to check",
+    "statement": "Tea stall, statement that does not add up",
+    "other": "Applicant {id}"
+  },
+  "synthetic": "Synthetic",
+  "loading": "Loading records",
+  "close": "Close",
+  "unknown": "Unknown",
+  "showMore": "Show more ({count} left)",
+  "problem": {
+    "offline": "The records could not be loaded. Check that the service is running, then try again.",
+    "denied": "You do not have access to these records.",
+    "missing": "This record was not found.",
+    "signedOut": "Your access code no longer works. Sign out, then sign in again.",
+    "none": "There are no applicants you can open."
+  },
+  "status": { "scored": "Scored", "withheld": "Score withheld", "not_assessed": "Not assessed yet" },
+  "kind": {
+    "RECEIPT": "Money received",
+    "SEND_MONEY": "Send money",
+    "CASH_IN": "Cash in",
+    "CASH_OUT": "Cash out",
+    "PAYMENT": "Payment",
+    "REVERSAL": "Reversal",
+    "TRANSFER": "Transfer",
+    "CREDIT_SALE": "Credit sale",
+    "RECEIVABLE": "Receivable",
+    "PAYABLE": "Payable",
+    "SETTLEMENT": "Settlement",
+    "BALANCE_SNAPSHOT": "Balance",
+    "OTHER": "Other"
+  },
+  "effect": {
+    "money_in": "Counted as money in",
+    "money_out": "Counted as money out",
+    "own_transfer": "Own transfer, not counted",
+    "duplicate": "Same message twice, counted once",
+    "reversed": "Reversed, not counted",
+    "reversal": "Reversal",
+    "review": "Needs review, not counted",
+    "rejected": "Rejected, not counted",
+    "not_counted": "Not counted as income or spending"
+  },
+  "figures": {
+    "external_inflow_total": "Verified money in",
+    "external_outflow_total": "Verified money out",
+    "net_external_cash_flow": "Verified net cash flow",
+    "observed_minimum_balance": "Lowest balance seen",
+    "payment_punctuality": "Bills paid on time",
+    "active_day_count": "Days with activity",
+    "coverage_days": "Days with complete records"
+  },
+  "days": "{count} days",
+  "partial": "Partial: some records are missing",
+  "records": "Records: {count}",
+  "noRecords": "No single record to open. This figure comes from the list of days the applicant confirmed.",
+  "sources": {
+    "intro": "Tap a number. You will see the records it adds up, and for each record the exact words in the SMS beside the statement row.",
+    "window": "Last {days} days before the assessment",
+    "choose": "Choose a number above to see its records.",
+    "behind": "Records behind this number"
+  },
+  "source": {
+    "title": "Where this number came from",
+    "sms": "SMS",
+    "statement": "Statement row",
+    "tapWords": "Tap any marked words to find the same fact in the statement.",
+    "noSms": "This record did not come from an SMS.",
+    "missing": "The original SMS file is missing, so its text cannot be shown.",
+    "changed": "The SMS file no longer matches the record made when it arrived, so its text is not shown.",
+    "no_statement": "No statement has been added for this applicant.",
+    "no_row": "The statements on file have no row with this transaction ID.",
+    "generated": "Synthetic statement, generated from the same made-up wallet as the SMS.",
+    "allAgree": "The SMS and the statement agree.",
+    "disagree": "The SMS and the statement do not agree.",
+    "smsSays": "SMS: {value}",
+    "rowBreaks": "The balance printed on this row does not follow from the row before it.",
+    "changes": "Changes made by a reviewer",
+    "changedFields": "Changed: {fields}",
+    "field": {
+      "amount": "Amount",
+      "fee": "Fee",
+      "balance": "Balance after",
+      "transaction_reference": "Transaction ID",
+      "original_reference": "Original transaction ID",
+      "counterparty": "Other party",
+      "event_timestamp": "Date and time",
+      "transaction_type": "Type",
+      "money_out": "Money out",
+      "money_in": "Money in",
+      "direction": "Direction",
+      "ownership": "Whose account",
+      "due_date": "Due date",
+      "payment_date": "Payment date",
+      "reversal_of_event_id": "Payment it reverses"
+    }
+  },
+  "checks": {
+    "intro": "A score needs three checks to pass. For each one that fails, this page says what is wrong and what would fix it.",
+    "withheld": "The score is withheld. A missing score is not a low score.",
+    "scored": "This case has a score: {score}. The checks below are what allowed it.",
+    "scoredWithFailure": "This case has a score: {score}. A check below has failed since, so look at it before relying on the score.",
+    "modelUnavailable": "All three checks pass, but no trained model is available to score this case.",
+    "pass": "Pass",
+    "fail": "Fail",
+    "fix": "What would fix it",
+    "records": "See the records ({count})",
+    "addEvidence": "Add evidence",
+    "name": { "coverage": "Coverage", "consistency": "Consistency", "arithmetic": "Arithmetic" },
+    "question": {
+      "coverage": "Do we have complete records for the last {days} days?",
+      "consistency": "Do the records agree with each other, and is each one clear?",
+      "arithmetic": "Do the balances add up from one record to the next?"
+    },
+    "ok": {
+      "coverage": "Every day is covered, and every bill due has a payment record.",
+      "consistency": "No record is unclear, and none disagrees with another.",
+      "arithmetic": "Every balance that could be compared adds up."
+    },
+    "what": {
+      "not_assessed": "This applicant has not been assessed yet.",
+      "reassess_needed": "A record was corrected after the last assessment.",
+      "missing_days": "Days without complete records: {count}.",
+      "bills_unknown": "We do not know the full list of bills that were due.",
+      "bill_payment_unknown": "A bill that was due has no payment record.",
+      "no_bills": "There is no bill on file, so paying on time cannot be measured.",
+      "owner_unknown": "Records where we cannot tell if the money is the applicant's own: {count}.",
+      "fact_missing": "Records with a missing or unreadable fact: {count}.",
+      "link_missing": "Records with an unclear direction, or a reversal without its payment: {count}.",
+      "possible_duplicate": "Records that may be the same transaction twice: {count}.",
+      "statement_disagrees": "SMS that do not agree with the statement: {count}.",
+      "balance_break": "Records whose balance does not follow from the one before: {count}.",
+      "statement_break": "Statement rows that do not add up: {count}.",
+      "amount_implausible": "Records with an amount that cannot be right: {count}.",
+      "no_balances": "No two balances could be compared, so there is nothing to confirm."
+    },
+    "how": {
+      "not_assessed": "Add records, then ask a reviewer to run an assessment.",
+      "reassess_needed": "A reviewer confirms which days are complete, then runs a new assessment.",
+      "missing_days": "Add the SMS or an unaltered statement for these dates.",
+      "bills_unknown": "Add rent, electricity or internet bills for the period, or confirm that there were none.",
+      "bill_payment_unknown": "Add the receipt or the payment SMS for that bill.",
+      "no_bills": "Add at least one bill with its due date and payment.",
+      "owner_unknown": "The applicant lists all their own wallets, and a reviewer confirms who sent the money.",
+      "fact_missing": "Add the original SMS again, or a statement that covers it. A reviewer then fills the gap.",
+      "link_missing": "A reviewer links the reversal to the payment it returned.",
+      "possible_duplicate": "A reviewer compares the transaction IDs and keeps one.",
+      "statement_disagrees": "Get a fresh statement directly from the provider and compare the record again.",
+      "balance_break": "Get the original SMS from the phone, or a fresh statement, for the records shown.",
+      "statement_break": "Get a fresh statement directly from the provider. Rows from this one are not counted.",
+      "amount_implausible": "Check the amount against the original SMS or a statement.",
+      "no_balances": "Add more SMS that show a balance, or a statement."
+    }
+  },
+  "loan": {
+    "intro": "Drag the loan amount. The server works out the instalment and compares it with verified cash flow.",
+    "amount": "Loan amount",
+    "exact": "Exact amount",
+    "months": "Months to repay",
+    "charge": "Yearly charge, flat (%)",
+    "share": "Share of cash flow for the instalment (%)",
+    "assumptions": "The charge and the share are examples for this demo. They are not any lender's price or policy. This is a calculation, not a loan offer or a decision.",
+    "calculating": "Calculating",
+    "instalment": "Monthly instalment",
+    "limit": "Monthly limit",
+    "status": {
+      "within": "The instalment fits within the limit.",
+      "above": "The instalment is above the limit.",
+      "no_surplus": "In the weakest 30 days more money went out than came in, so there is no room for an instalment.",
+      "unavailable": "There is no verified cash flow to compare with yet, so no number is shown."
+    },
+    "blocked": "Failed checks: {checks}.",
+    "seeFix": "See what would fix this",
+    "largest": "Largest loan within the limit on these terms: {amount}",
+    "formula": "How this was calculated",
+    "cashRecords": "Records behind the cash flow",
+    "invalid": "Enter an amount from {min} to {max}.",
+    "step": {
+      "average_month": "Average 30 days (for comparison)",
+      "weakest_month": "Weakest 30 days",
+      "limit": "Limit for the instalment",
+      "total": "Total to repay",
+      "instalment": "Monthly instalment",
+      "room": "Limit minus instalment",
+      "largest_loan": "Largest loan within the limit"
+    }
+  },
+  "signals": {
+    "intro": "Four fixed rules look for records that can make income seem larger than it is. They are the same for everyone.",
+    "notice": "A pattern is a question to ask, not a finding about the person. Each one also has ordinary explanations. These rules never change a score.",
+    "income": "What the money received comes down to",
+    "received": "All money received",
+    "not_counted": "Not counted by the ledger",
+    "counted": "Counted as money in",
+    "in_question": "In the patterns below",
+    "left": "Left without an open question",
+    "status": { "found": "Pattern found", "not_found": "Not found", "not_enough_records": "Not enough records" },
+    "ordinary": "Ordinary explanations",
+    "ask": "What to ask",
+    "rule": {
+      "circular_transfers": {
+        "title": "Money that goes out and comes back",
+        "check": "At least {trips} times, money sent to someone came back from them within {hours} hours, with no more than {tolerance}% difference.",
+        "ordinary": "A shared purchase, a short loan between friends, or a returned order.",
+        "ask": "What were these payments for, and is there a message or receipt?"
+      },
+      "own_money": {
+        "title": "Own money shown as income",
+        "check": "Money from the applicant's own wallets is at least {share}% of money received, or the same amount (within {tolerance}%) reaches a second own wallet through someone else within {hours} hours.",
+        "ordinary": "Moving money between wallets for fees or limits, or asking a relative to pass it on.",
+        "ask": "Who passed on the money, and why was it not sent directly?"
+      },
+      "sudden_deposit": {
+        "title": "Large deposit just before the assessment",
+        "check": "One deposit in the last {days} days is at least {multiple} times the usual receipt and at least {share}% of that month's money in. Needs {earlier} earlier receipts to compare.",
+        "ordinary": "A bulk order, a seasonal sale, or a gift from family.",
+        "ask": "What was sold, and is there an order or an invoice?"
+      },
+      "balance_chain": {
+        "title": "Balances that do not add up",
+        "check": "Each balance must equal the one before, plus money in, minus money out and fees. SMS and statement amounts must match.",
+        "ordinary": "A missing SMS, a typing mistake when copying, or a charge the message did not show.",
+        "ask": "Can we see the original SMS on the phone, or a fresh statement from the provider?"
+      }
+    },
+    "group": {
+      "round_trip": "{sent} went out, and {returned} came back about {hours} hours later.",
+      "through_another": "{sent} left one own wallet, and {returned} reached the other through the same person about {hours} hours later.",
+      "own_receipt": "Transfers between own wallets come to {total}, {share}% of money received. The ledger does not count them.",
+      "large_recent_deposit": "{amount} arrived {days_before} days before the assessment. The usual receipt is {usual}. It is {share}% of the month's money in.",
+      "balance_mismatch": "The balance should be {expected}, but the message says {reported}.",
+      "statement_mismatch": "The SMS says {sms}. The statement says {statement}.",
+      "statement_arithmetic": "The balance on this statement row should be {expected}, but it says {reported}."
+    }
+  },
+  "console": {
+    "intro": "Open an applicant to see the ledger and the assessment.",
+    "list": "Applicants",
+    "back": "All applicants",
+    "review": "To review: {count}",
+    "score": "Project score",
+    "scoreRange": "From 300 to 850. An illustration from a model trained on synthetic data, not a credit bureau score.",
+    "assessedAt": "Assessed for {time}",
+    "assessment": "Assessment",
+    "ledger": "Ledger",
+    "all": "All",
+    "filter": "Show",
+    "nothing": "No records of this kind.",
+    "patterns": "Patterns found: {count} of 4 rules",
+    "open": { "sources": "Number sources", "nextSteps": "Checks and fixes", "affordability": "Affordability", "gaming": "Patterns" }
+  }
+}

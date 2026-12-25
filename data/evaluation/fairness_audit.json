@@ -1,0 +1,603 @@
+{
+ "scope": "SYNTHETIC_DEMO",
+ "dataset_id": "SYNTHETIC-agrogami-population-synthetic-population-v1-seed20261016-n2000",
+ "caveat": "Labels are generated from synthetic latent traits by a documented rule; these metrics show how much of that rule the pipeline recovers. They are not real repayment performance, underwriting validation, calibration validity or fairness evidence.",
+ "schema_version": "agrogami.synthetic-fairness-audit.v1",
+ "label": "Audit mechanics on synthetic audit attributes: not fairness evidence",
+ "model": "lightgbm",
+ "predictions": "oof_predictions.json (lightgbm; each borrower scored by a fold model that never saw them)",
+ "threshold_rule": "Group-blind: each borrower is flagged at the Youden's-J threshold chosen on the calibration split of the fold that scored them (the report's operating-threshold rule). No per-group thresholds; no threshold is chosen on the scored rows.",
+ "fold_thresholds": {
+  "0": 0.1338434620199735,
+  "1": 0.18107131589953807,
+  "2": 0.1566176304555611,
+  "3": 0.11466929653411706,
+  "4": 0.15359604763169735
+ },
+ "bootstrap": "Equalised-odds gap = max(TPR gap, FPR gap) from fairness_metrics; 95% percentile interval over 2000 borrower resamples with replacement (numpy seed 0); replicates where a group lacks a class are skipped and counted.",
+ "real_data_fairness": "AWAITING_DATA",
+ "groups_file_sha256": "163841f375f07906cd16bfea6deb80044a3af563f047d8551fe96345b80f9f4c",
+ "scenarios": [
+  {
+   "scenario": "independent",
+   "rule": "gender = female if u1 < 0.5 else male; area = rural if u2 < 0.5 else urban; u1, u2 independent uniform draws per borrower, unrelated to traits, features or labels.",
+   "expectation": "No gap beyond sampling noise is expected.",
+   "attributes": [
+    {
+     "attribute": "area",
+     "groups": [
+      {
+       "group": "rural",
+       "count": 988,
+       "default_rate": {
+        "value": 0.16396761133603238,
+        "numerator": 162,
+        "denominator": 988,
+        "wilson_95": [
+         0.14219049699509007,
+         0.18834767108118666
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.3714574898785425,
+        "numerator": 367,
+        "denominator": 988,
+        "wilson_95": [
+         0.3418801536862061,
+         0.40203053108995984
+        ]
+       },
+       "tpr": {
+        "value": 0.6049382716049383,
+        "numerator": 98,
+        "denominator": 162,
+        "wilson_95": [
+         0.5280649991663513,
+         0.67695008115057
+        ]
+       },
+       "fpr": {
+        "value": 0.32566585956416466,
+        "numerator": 269,
+        "denominator": 826,
+        "wilson_95": [
+         0.294578562487283,
+         0.3583671936704256
+        ]
+       },
+       "mean_predicted_default_rate": 0.1528859123338232,
+       "observed_default_rate": 0.16396761133603238
+      },
+      {
+       "group": "urban",
+       "count": 1012,
+       "default_rate": {
+        "value": 0.14624505928853754,
+        "numerator": 148,
+        "denominator": 1012,
+        "wilson_95": [
+         0.12581253258645586,
+         0.16935307245666242
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.38537549407114624,
+        "numerator": 390,
+        "denominator": 1012,
+        "wilson_95": [
+         0.3558775099211558,
+         0.41574039562354165
+        ]
+       },
+       "tpr": {
+        "value": 0.6081081081081081,
+        "numerator": 90,
+        "denominator": 148,
+        "wilson_95": [
+         0.5276775959527482,
+         0.6830685352325956
+        ]
+       },
+       "fpr": {
+        "value": 0.3472222222222222,
+        "numerator": 300,
+        "denominator": 864,
+        "wilson_95": [
+         0.31621643461169613,
+         0.37958053692415505
+        ]
+       },
+       "mean_predicted_default_rate": 0.15242560964952828,
+       "observed_default_rate": 0.14624505928853754
+      }
+     ],
+     "equalized_odds_difference": 0.02155636265805755,
+     "equalized_odds_bootstrap_95": [
+      0.009319284825931914,
+      0.12834269603053594
+     ],
+     "bootstrap_replicates_used": 2000,
+     "undefined_reasons": [],
+     "fairness_report": {
+      "groups": {
+       "rural": {
+        "count": 988,
+        "labeled_decided_count": 988,
+        "small_group": false,
+        "tpr": {
+         "value": 0.6049382716049383,
+         "numerator": 98,
+         "denominator": 162,
+         "wilson_95": [
+          0.5280649991663513,
+          0.67695008115057
+         ]
+        },
+        "fpr": {
+         "value": 0.32566585956416466,
+         "numerator": 269,
+         "denominator": 826,
+         "wilson_95": [
+          0.294578562487283,
+          0.3583671936704256
+         ]
+        },
+        "selection_rate": {
+         "value": 0.3714574898785425,
+         "numerator": 367,
+         "denominator": 988,
+         "wilson_95": [
+          0.3418801536862061,
+          0.40203053108995984
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 988,
+         "wilson_95": [
+          0.0,
+          0.003873057318315413
+         ]
+        }
+       },
+       "urban": {
+        "count": 1012,
+        "labeled_decided_count": 1012,
+        "small_group": false,
+        "tpr": {
+         "value": 0.6081081081081081,
+         "numerator": 90,
+         "denominator": 148,
+         "wilson_95": [
+          0.5276775959527482,
+          0.6830685352325956
+         ]
+        },
+        "fpr": {
+         "value": 0.3472222222222222,
+         "numerator": 300,
+         "denominator": 864,
+         "wilson_95": [
+          0.31621643461169613,
+          0.37958053692415505
+         ]
+        },
+        "selection_rate": {
+         "value": 0.38537549407114624,
+         "numerator": 390,
+         "denominator": 1012,
+         "wilson_95": [
+          0.3558775099211558,
+          0.41574039562354165
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 1012,
+         "wilson_95": [
+          0.0,
+          0.0037815534966979328
+         ]
+        }
+       }
+      },
+      "equalized_odds_difference": 0.02155636265805755,
+      "undefined_reasons": [],
+      "positive_label_definition": "Flagged = calibrated OOF default probability >= the scoring fold's Youden threshold (default = positive)",
+      "limitations": [
+       "Offline descriptive audit; no future parity or production fairness guarantee",
+       "TPR/FPR condition on labeled non-abstained decisions; report abstention separately"
+      ]
+     }
+    },
+    {
+     "attribute": "gender",
+     "groups": [
+      {
+       "group": "female",
+       "count": 986,
+       "default_rate": {
+        "value": 0.14807302231237324,
+        "numerator": 146,
+        "denominator": 986,
+        "wilson_95": [
+         0.12727061908426074,
+         0.17160700034093718
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.38336713995943206,
+        "numerator": 378,
+        "denominator": 986,
+        "wilson_95": [
+         0.35352731907537205,
+         0.41411223779465023
+        ]
+       },
+       "tpr": {
+        "value": 0.6027397260273972,
+        "numerator": 88,
+        "denominator": 146,
+        "wilson_95": [
+         0.521712344302994,
+         0.6784992675974154
+        ]
+       },
+       "fpr": {
+        "value": 0.34523809523809523,
+        "numerator": 290,
+        "denominator": 840,
+        "wilson_95": [
+         0.31385604469635314,
+         0.3780292054507995
+        ]
+       },
+       "mean_predicted_default_rate": 0.1546481743881646,
+       "observed_default_rate": 0.14807302231237324
+      },
+      {
+       "group": "male",
+       "count": 1014,
+       "default_rate": {
+        "value": 0.16173570019723865,
+        "numerator": 164,
+        "denominator": 1014,
+        "wilson_95": [
+         0.1403558929943666,
+         0.18566880952185535
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.373767258382643,
+        "numerator": 379,
+        "denominator": 1014,
+        "wilson_95": [
+         0.3445179605003145,
+         0.40396939204218246
+        ]
+       },
+       "tpr": {
+        "value": 0.6097560975609756,
+        "numerator": 100,
+        "denominator": 164,
+        "wilson_95": [
+         0.5334033189423291,
+         0.6810848072509672
+        ]
+       },
+       "fpr": {
+        "value": 0.32823529411764707,
+        "numerator": 279,
+        "denominator": 850,
+        "wilson_95": [
+         0.2975022056839654,
+         0.3605139318747524
+        ]
+       },
+       "mean_predicted_default_rate": 0.15071291755858937,
+       "observed_default_rate": 0.16173570019723865
+      }
+     ],
+     "equalized_odds_difference": 0.017002801120448163,
+     "equalized_odds_bootstrap_95": [
+      0.008393879620273135,
+      0.12408704411791112
+     ],
+     "bootstrap_replicates_used": 2000,
+     "undefined_reasons": [],
+     "fairness_report": {
+      "groups": {
+       "female": {
+        "count": 986,
+        "labeled_decided_count": 986,
+        "small_group": false,
+        "tpr": {
+         "value": 0.6027397260273972,
+         "numerator": 88,
+         "denominator": 146,
+         "wilson_95": [
+          0.521712344302994,
+          0.6784992675974154
+         ]
+        },
+        "fpr": {
+         "value": 0.34523809523809523,
+         "numerator": 290,
+         "denominator": 840,
+         "wilson_95": [
+          0.31385604469635314,
+          0.3780292054507995
+         ]
+        },
+        "selection_rate": {
+         "value": 0.38336713995943206,
+         "numerator": 378,
+         "denominator": 986,
+         "wilson_95": [
+          0.35352731907537205,
+          0.41411223779465023
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 986,
+         "wilson_95": [
+          0.0,
+          0.003880882929748036
+         ]
+        }
+       },
+       "male": {
+        "count": 1014,
+        "labeled_decided_count": 1014,
+        "small_group": false,
+        "tpr": {
+         "value": 0.6097560975609756,
+         "numerator": 100,
+         "denominator": 164,
+         "wilson_95": [
+          0.5334033189423291,
+          0.6810848072509672
+         ]
+        },
+        "fpr": {
+         "value": 0.32823529411764707,
+         "numerator": 279,
+         "denominator": 850,
+         "wilson_95": [
+          0.2975022056839654,
+          0.3605139318747524
+         ]
+        },
+        "selection_rate": {
+         "value": 0.373767258382643,
+         "numerator": 379,
+         "denominator": 1014,
+         "wilson_95": [
+          0.3445179605003145,
+          0.40396939204218246
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 1014,
+         "wilson_95": [
+          0.0,
+          0.0037741229612959283
+         ]
+        }
+       }
+      },
+      "equalized_odds_difference": 0.017002801120448163,
+      "undefined_reasons": [],
+      "positive_label_definition": "Flagged = calibrated OOF default probability >= the scoring fold's Youden threshold (default = positive)",
+      "limitations": [
+       "Offline descriptive audit; no future parity or production fairness guarantee",
+       "TPR/FPR condition on labeled non-abstained decisions; report abstention separately"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "correlated",
+   "rule": "P(area = rural) = 1 / (1 + exp(-(0.66 - stability) / 0.15)), using the latent stability trait and the label rule's own standardisation (mean 0.66, scale 0.15), coefficient 1 and no intercept, so P(rural) = 0.5 at mean stability; one uniform draw per borrower. Not tuned to any gap.",
+   "expectation": "Default rates are expected to differ by area (stability drives both area and the label), so one shared threshold can give different error rates.",
+   "attributes": [
+    {
+     "attribute": "area",
+     "groups": [
+      {
+       "group": "rural",
+       "count": 971,
+       "default_rate": {
+        "value": 0.1956745623069001,
+        "numerator": 190,
+        "denominator": 971,
+        "wilson_95": [
+         0.1719412118077411,
+         0.22180636155156483
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.44799176107106076,
+        "numerator": 435,
+        "denominator": 971,
+        "wilson_95": [
+         0.41697919548007306,
+         0.47941421384190636
+        ]
+       },
+       "tpr": {
+        "value": 0.6894736842105263,
+        "numerator": 131,
+        "denominator": 190,
+        "wilson_95": [
+         0.6204728886637989,
+         0.7509646791198863
+        ]
+       },
+       "fpr": {
+        "value": 0.3892445582586428,
+        "numerator": 304,
+        "denominator": 781,
+        "wilson_95": [
+         0.3556707524879167,
+         0.4239025638096825
+        ]
+       },
+       "mean_predicted_default_rate": 0.17418010282998142,
+       "observed_default_rate": 0.1956745623069001
+      },
+      {
+       "group": "urban",
+       "count": 1029,
+       "default_rate": {
+        "value": 0.11661807580174927,
+        "numerator": 120,
+        "denominator": 1029,
+        "wilson_95": [
+         0.0984177254590958,
+         0.13767025952469256
+        ]
+       },
+       "flagged_rate": {
+        "value": 0.3129251700680272,
+        "numerator": 322,
+        "denominator": 1029,
+        "wilson_95": [
+         0.28533408591321385,
+         0.34190783324871077
+        ]
+       },
+       "tpr": {
+        "value": 0.475,
+        "numerator": 57,
+        "denominator": 120,
+        "wilson_95": [
+         0.3878209113791835,
+         0.5637300469417518
+        ]
+       },
+       "fpr": {
+        "value": 0.2915291529152915,
+        "numerator": 265,
+        "denominator": 909,
+        "wilson_95": [
+         0.26291170713467776,
+         0.32190119072643314
+        ]
+       },
+       "mean_predicted_default_rate": 0.13233927940061027,
+       "observed_default_rate": 0.11661807580174927
+      }
+     ],
+     "equalized_odds_difference": 0.21447368421052637,
+     "equalized_odds_bootstrap_95": [
+      0.10976637000273229,
+      0.3276202359346641
+     ],
+     "bootstrap_replicates_used": 2000,
+     "undefined_reasons": [],
+     "fairness_report": {
+      "groups": {
+       "rural": {
+        "count": 971,
+        "labeled_decided_count": 971,
+        "small_group": false,
+        "tpr": {
+         "value": 0.6894736842105263,
+         "numerator": 131,
+         "denominator": 190,
+         "wilson_95": [
+          0.6204728886637989,
+          0.7509646791198863
+         ]
+        },
+        "fpr": {
+         "value": 0.3892445582586428,
+         "numerator": 304,
+         "denominator": 781,
+         "wilson_95": [
+          0.3556707524879167,
+          0.4239025638096825
+         ]
+        },
+        "selection_rate": {
+         "value": 0.44799176107106076,
+         "numerator": 435,
+         "denominator": 971,
+         "wilson_95": [
+          0.41697919548007306,
+          0.47941421384190636
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 971,
+         "wilson_95": [
+          0.0,
+          0.003940598531110172
+         ]
+        }
+       },
+       "urban": {
+        "count": 1029,
+        "labeled_decided_count": 1029,
+        "small_group": false,
+        "tpr": {
+         "value": 0.475,
+         "numerator": 57,
+         "denominator": 120,
+         "wilson_95": [
+          0.3878209113791835,
+          0.5637300469417518
+         ]
+        },
+        "fpr": {
+         "value": 0.2915291529152915,
+         "numerator": 265,
+         "denominator": 909,
+         "wilson_95": [
+          0.26291170713467776,
+          0.32190119072643314
+         ]
+        },
+        "selection_rate": {
+         "value": 0.3129251700680272,
+         "numerator": 322,
+         "denominator": 1029,
+         "wilson_95": [
+          0.28533408591321385,
+          0.34190783324871077
+         ]
+        },
+        "review_abstention_rate": {
+         "value": 0.0,
+         "numerator": 0,
+         "denominator": 1029,
+         "wilson_95": [
+          0.0,
+          0.0037193112145985415
+         ]
+        }
+       }
+      },
+      "equalized_odds_difference": 0.21447368421052637,
+      "undefined_reasons": [],
+      "positive_label_definition": "Flagged = calibrated OOF default probability >= the scoring fold's Youden threshold (default = positive)",
+      "limitations": [
+       "Offline descriptive audit; no future parity or production fairness guarantee",
+       "TPR/FPR condition on labeled non-abstained decisions; report abstention separately"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

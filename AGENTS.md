@@ -1,17 +1,43 @@
-# Agent contract
+# Rules for working on this repository
 
-Current pass authorization: complete the local Streamlit prototype, synchronized project /docs, read-only authorized Prism MCP, offline integration tests, smoke/run tooling and Docker artifacts. This supersedes second-pass exclusions below. Preserve financial logic and external-blocker claims. Public deployment is authorized by the project owner (2026-10-20) for the synthetic demo only: API in deployment mode (`AGROGAMI_LOCAL_DEMO_MODE=false`) with fresh non-demo tokens, only a viewer token published, Prism kept on localhost, and no real or private data. Implementation: OpenAI Codex (3–6 Oct 2026), then Claude Code (from 13 Oct 2026). The team reviews and approves all changes.
+These rules apply to people and coding tools. Read [architecture](docs/architecture.md), [data contract](docs/data-contract.md), [feature dictionary](docs/feature-dictionary.md) and [claims register](docs/claims-register.md) before you change how money or scores work. The team reviews and approves every change.
 
-This repository implements a deterministic evidence foundation for Agrogami. Read docs/codex-handoff.md, architecture.md, data-contract.md, feature-dictionary.md, claims-register.md and build-status.md before changes.
+## Private data and secrets
 
-Preserve existing directory names. Python 3.11+, typed Python, Pydantic v2, Decimal money, aware timestamps, SQLAlchemy 2.x. Canonical events and candidates are immutable; corrections append versions with reviewer aliases and reasons. Never erase evidence or silently impute financial facts. Candidate originals are permanent.
+- Never open, print, copy or commit `private_data/` or `.env`. Never put an access code, key, phone number, raw SMS or database address in code, logs, tests or replies.
+- Tests and fixtures use made-up records only, marked as synthetic, with fixed seeds, IDs and times.
+- Real records come from one consenting co-owner. Never name this person. The records stay masked, open only with the admin code, never get a score and never go to an AI service.
+- The officer chat sends Gemini made-up applicants only. No other part may use a generative model, and no part may use one to work out money, scores or fairness.
 
-Only accepted, available-as-of events enter features. Windows are [t0-window,t0). Missing observations are unknown, never zero. Own transfers and unsettled credit sales are not income. Cash-in/out do not establish external cash flow. Reversals cancel linked economic effects; receipt/SMS matches count once. Ambiguous matches require review. Incomplete balances and obligation denominators produce nulls. Protected audit attributes remain separate from underwriting features.
+## Money and evidence
 
-No raw SMS, documents, phone numbers, private identifiers, secrets or database URLs in logs. Use allowlisted UUIDs and versions. Private data stays ignored. Hashes establish byte integrity, not authenticity. All fixtures must be explicitly synthetic and reproducible.
+- Use `Decimal` for money and times with a time zone. Contracts are typed Pydantic v2 models, and storage uses SQLAlchemy 2.
+- Records are never edited or deleted. A correction adds a new version with a reviewer alias and a reason. Use `ApplicationService.review`, not `Store.correct`, so that a fresh unscored assessment follows.
+- Only accepted records that were available before the scoring time count. A window is `[t0 - days, t0)`.
+- Missing means unknown. It is never zero and never a low score. If evidence is weak or under review, the score stays empty.
+- Own transfers and unpaid credit sales are not income. Cash-in and cash-out do not prove outside money. A reversal cancels the payment it points to. The same payment seen twice counts once. Unclear matches go to a person.
+- Gender, area and other protected details are for offline fairness checks only. They never reach the model.
 
-Run python -m pytest before handoff. Update claims only with recorded evidence. Never claim unexecuted model inference/training, real predictive performance, fairness/calibration validity, UI, MCP, deployment or demo proof. Distinguish implemented interfaces and synthetic software tests from real model validation. Real-data experiments require explicit scope and consent/annotations. Do not download models in default tests.
+## Models
 
-Preserved second-pass architectural constraints: backend, local adapters, risk/calibration/explanation/fairness and immutable snapshots remain authoritative. Preserve the original 107 tests and deterministic core; change core logic only after a failing regression proves a bug. UI, project docs and read-only MCP are now authorized local surfaces; public deployment of the synthetic demo is live at https://agrogami.jmmn.tech through a Cloudflare Tunnel (2026-10-20); no production deployment is claimed. Runtime is Python 3.14.8; never silently downgrade. All model artifacts declare REAL_LINKED_OUTCOME_EXPERIMENT, PUBLIC_DATASET_BENCHMARK, SYNTHETIC_DEMO or UNTRAINED scope. Only calibrated, sufficient, reviewed evidence may receive illustrative project scores; missing evidence never becomes a low score. Public/synthetic results are not validated borrower underwriting. Protected attributes are offline audit inputs only. No generative calculation of financial/model/governance quantities. Never auto-download models or datasets. Local adapters require explicitly supplied checkpoints and field-label metadata; generic LayoutLMv3 weights are not a trained financial extractor.
+- Every model file states its scope: `SYNTHETIC_DEMO`, `PUBLIC_DATASET_BENCHMARK`, `REAL_LINKED_OUTCOME_EXPERIMENT` or `UNTRAINED`. A synthetic score is always `ILLUSTRATIVE`.
+- Never download a model or dataset automatically. A plain LayoutLMv3 checkpoint is not a trained financial reader.
+- Keep `enable_categorical=False` for XGBoost. The TreeSHAP checks depend on it.
 
-Use ApplicationService.review for application/API corrections: it appends a fresh unscored NEEDS_REVIEW assessment after the atomic core ledger correction, links a predecessor when present, and never reuses old score/coverage. Direct Store.correct is a ledger primitive only. The subsequent journal commit is separate; do not claim crash recovery or cross-store atomicity. Preserve null scores, scoped artifacts, controlled evidence reasons and restricted fairness endpoints in future UI/MCP work. Numeric XGBoost interfaces explicitly disable categorical mode to preserve the tested interventional TreeSHAP target/background. Read dependency-compatibility.md/json for actual Python 3.14 package evidence. Optional heavy tests require supplied local checkpoints and remain excluded from default pytest.
+## Public server
+
+- It runs with `AGROGAMI_LOCAL_DEMO_MODE=false`. Never put a local demo process behind the Cloudflare tunnel, and never run the tunnel in two places at once.
+- Prism only reads, and it is never open to the internet.
+
+## Code and tests
+
+- Tested on Python 3.14.8. Do not move to an older version.
+- Change money, evidence or score logic only after a failing test proves a bug. Never delete or weaken a test.
+- Before you hand over, run `python -m pytest`. For `frontend/`, also run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+- The web app uses a new Next.js version that differs from older ones. Read the guide in `frontend/node_modules/next/dist/docs/` before you write code there, and follow its deprecation notes.
+- `npm run dev` writes its own `frontend/AGENTS.md`. Do not commit that file. This one is the only rules file.
+
+## Claims
+
+- Write a claim only when code, a test or a saved result proves it, and state its limit next to it. Results from made-up data say nothing about real borrowers.
+- Update the claims register and [build status](docs/build-status.md) when the evidence changes. Never claim real accuracy, fairness, a lender partner or a review that has not happened.

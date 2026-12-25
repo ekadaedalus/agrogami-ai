@@ -1,0 +1,185 @@
+{
+  "noScore": "This page does not use the model and does not change any score.",
+  "person": "Whose records",
+  "people": { "habib": "Habib, rice farmer", "shirin": "Shirin, grocery shop with a loan" },
+  "home": {
+    "intro": "See how strong your evidence is and what to add next.",
+    "strength": "Your evidence is",
+    "level": { "strong": "Strong", "partial": "Almost there", "weak": "Not enough yet" },
+    "meaning": {
+      "strong": "Your records are complete and they agree with each other.",
+      "partial": "Most of it is fine. A little is still missing or needs a check.",
+      "weak": "This says something about the records, not about you. Adding more records helps."
+    },
+    "why": "Why",
+    "isGood": "Good",
+    "isMissing": "Needs attention",
+    "good": {
+      "coverage": "We have your records for all of the last {days} days, with your bills.",
+      "consistency": "Your records agree with each other.",
+      "arithmetic": "Your balances add up from one message to the next."
+    },
+    "reason": {
+      "not_assessed": "Nobody has checked your records yet.",
+      "reassess_needed": "A record was corrected, so your records need a new check.",
+      "missing_days": "Days with no complete records: {count}.",
+      "bills_unknown": "We do not know all the bills you had to pay.",
+      "bill_payment_unknown": "We could not find the payment for one of your bills.",
+      "no_bills": "We have no bill from you, such as rent or electricity.",
+      "owner_unknown": "Payments where we cannot tell if the money is your own: {count}.",
+      "fact_missing": "Messages we could not read in full: {count}.",
+      "link_missing": "Returned payments we could not match to the first payment: {count}.",
+      "possible_duplicate": "Payments that may be in the records twice: {count}.",
+      "statement_disagrees": "Messages that do not match the statement: {count}.",
+      "balance_break": "Messages where the balance does not add up: {count}.",
+      "statement_break": "Statement rows where the balance does not add up: {count}.",
+      "amount_implausible": "Messages with an amount that looks wrong: {count}.",
+      "no_balances": "We do not have enough messages with a balance to check the sums."
+    },
+    "next": "What to add next",
+    "nothing": "Nothing is missing now. Keep saving your messages.",
+    "add": "Add evidence",
+    "step": {
+      "not_assessed": "Add your messages, then ask the loan officer to check them.",
+      "reassess_needed": "Ask the loan officer to run a new check.",
+      "missing_days": "Add the SMS or the statement for these days.",
+      "bills_unknown": "Add your rent, electricity or internet bills. If you had none, say so.",
+      "bill_payment_unknown": "Add the receipt or the payment SMS for that bill.",
+      "no_bills": "Add one bill and the SMS that shows you paid it.",
+      "owner_unknown": "Tell the loan officer which wallets are your own.",
+      "fact_missing": "Send the original SMS again, or a statement for those days.",
+      "link_missing": "Tell the loan officer which payment came back to you.",
+      "possible_duplicate": "You do not need to add anything. The loan officer will compare the two.",
+      "statement_disagrees": "Get a new statement from your mobile-money provider.",
+      "balance_break": "Show the original SMS on your phone, or get a new statement.",
+      "statement_break": "Get a new statement from your mobile-money provider.",
+      "amount_implausible": "Show the original SMS on your phone.",
+      "no_balances": "Add more SMS that show your balance."
+    },
+    "months": "Your money each month",
+    "monthsNote": "Only money we could check. Transfers between your own wallets, and cash you put in or take out, are left out.",
+    "noMonths": "There are no records yet.",
+    "soFar": "so far, from the records we have",
+    "partial": "some days are missing",
+    "in": "Money in",
+    "abroad": "Sent from abroad",
+    "loan": "Loan received, not income",
+    "out": "Money out"
+  },
+  "monitoring": {
+    "intro": "After a loan is paid out, three fixed rules look for early signs of trouble. They are the same for every loan.",
+    "noLoan": "There is no active loan on record for this person.",
+    "found": "Warnings: {count} of 3",
+    "none": "No warnings",
+    "notice": "A warning is a reason to call the borrower, not proof of a problem. A day without records never counts as a missed payment.",
+    "status": { "found": "Warning", "not_found": "No warning", "not_enough_records": "Not enough records" },
+    "compared": "Earlier records it was compared with",
+    "rule": {
+      "income_falling": {
+        "title": "Falling income",
+        "check": "Business income in the last {days} days with records is at least {fall}% below the average of the {periods} periods of {days} days before. Loan money and money from abroad are left out.",
+        "found": "From {first} to {last}, {recent} came in. The usual amount is {usual}. That is {fall}% less.",
+        "ordinary": "A quiet season, illness, customers paying in cash, or a second wallet we have not seen.",
+        "ask": "How has business been this month? Do customers pay you another way now?",
+        "records": "Recent income records"
+      },
+      "missed_payment": {
+        "title": "Missed payment",
+        "check": "No payment record is found within {grace} days after an instalment is due, and the records for all those days are complete.",
+        "found": "Instalment {number}, due {due}, has no payment record. The amount is {instalment}.",
+        "ordinary": "It was paid in cash or from another person's wallet, or a new date was agreed.",
+        "ask": "Was this instalment paid another way? Is there a receipt? If not, what date would work?",
+        "records": "Repayments found"
+      },
+      "records_stopped": {
+        "title": "Records that stop",
+        "check": "There has been no new record for more than {silent} days.",
+        "found": "The last record is from {last}, {days} days ago. We do not know what has happened since.",
+        "ordinary": "A new phone or number, no signal, or messages that were not shared.",
+        "ask": "Is your phone working? Can you share the messages since that date?",
+        "records": "The last records"
+      }
+    },
+    "loan": "The loan",
+    "amount": "Loan amount",
+    "paidOut": "Paid out on",
+    "instalment": "Each of {count} instalments",
+    "toRepay": "Total to repay",
+    "repaid": "Repaid, as far as the records show",
+    "due": "{number}. Due {date}",
+    "state": {
+      "paid": "Paid on {date}",
+      "paid_late": "Paid on {date}, {days} days late",
+      "no_payment_found": "No payment record found",
+      "waiting": "Due date passed, still within the waiting time",
+      "unknown": "Not known: records are missing",
+      "upcoming": "Not due yet"
+    }
+  },
+  "seasonal": {
+    "intro": "A farmer earns most of the year's money in a few harvest months. So each month is compared with the same month a year earlier, not with a harvest month.",
+    "notEnough": "This view needs {needed} complete months in a row. There are {count} so far, so no comparison is made.",
+    "asUsual": "Every month is in line with the same month a year earlier.",
+    "lower": "Months below the same month a year earlier: {count}. Ask about these.",
+    "noEarlier": "There is no earlier year to compare with yet.",
+    "quiet": "Quiet months in the last year: {count}. In farming, a quiet month between harvests is normal.",
+    "year": "The whole year",
+    "yearIn": "Money in from sales",
+    "yearOut": "Money out",
+    "yearLeft": "Money in minus money out",
+    "average": "Average month over the year",
+    "short": "Average of the last {count} months only",
+    "shortNote": "The last few months alone can make income look too high after a harvest, or too low before one. Money sent from abroad is not in any income figure here. Cash taken out is not counted as money out, because we do not know how it was used.",
+    "months": "Month by month",
+    "season": { "harvest": "harvest month", "quiet": "quiet month", "changed": "high in one year only" },
+    "compared": {
+      "as_usual": "As usual: {percent}% of the same month a year earlier ({amount}).",
+      "lower": "Lower: {percent}% of the same month a year earlier ({amount}). Ask why.",
+      "no_earlier_year": "No earlier year to compare with."
+    },
+    "out": "Money out: {amount}",
+    "rule": "A harvest month brings in at least {high}% of that year's average month, in every year on record. A month is as usual if it reaches {usual}% of the same month a year earlier. These limits were chosen by hand."
+  },
+  "remittances": {
+    "intro": "Money from family abroad is evidence of its own. This page shows how regular it is, where it comes from and how sure we are.",
+    "none": "No money from abroad is on record for this person.",
+    "howRegular": "How regular",
+    "regularity": {
+      "regular": "Regular",
+      "sometimes": "Some months",
+      "rare": "Rare",
+      "unknown": "Not enough months to say"
+    },
+    "regularFacts": "It came in {with} of {months} months. Longest gap, in months: {gap}.",
+    "usual": "Usual amount",
+    "range": "Smallest to largest",
+    "noTransfer": "No transfer",
+    "rule": "Regular means at least {regular}% of the last {months} months, and some months means at least {sometimes}%. These limits were chosen by hand.",
+    "fromWhere": "From where",
+    "transfers": "Transfers: {count}, total {total}",
+    "basis": {
+      "transfer_service": "The sender on the SMS is a money-transfer service.",
+      "applicant_said": "The sender is a person. Only the applicant says the money came from abroad."
+    },
+    "countryNote": "The SMS does not name a country. The country is what the applicant told us.",
+    "howSure": "How sure we are",
+    "level": {
+      "two_sources": "Sure: two records agree",
+      "sms_only": "Fairly sure: SMS only",
+      "applicant_word": "Not sure: only the applicant's word",
+      "unclear": "Unclear: records need checking"
+    },
+    "levelWhy": {
+      "two_sources": "The SMS and the statement show the same transfer from a money-transfer service.",
+      "sms_only": "The SMS shows a transfer from a money-transfer service, but no statement row confirms it.",
+      "applicant_word": "The money did arrive, but nothing in the records shows it came from abroad. A transfer receipt would help.",
+      "unclear": "The SMS and the statement do not agree, or the record is waiting for review."
+    },
+    "counted": "Counted in the figures above.",
+    "notCounted": "Not counted in the figures above.",
+    "separate": "Kept apart from business income",
+    "received": "Money from abroad, last 12 months",
+    "business": "Business income, same months",
+    "separateNote": "We never add these two together here. The model's own cash-flow figure still counts all money received as one, and this page does not change that."
+  }
+}

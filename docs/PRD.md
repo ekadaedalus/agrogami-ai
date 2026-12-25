@@ -2,22 +2,40 @@
 
 Traceable underwriting from financial records traditional credit systems ignore
 
-An explainable underwriting evidence and risk-audit workbench for thin-file credit.
+## The need
 
-## Product requirements
+Many small businesses in Bangladesh have no credit file. Their money history is in wallet messages, statements, receipts and notebooks. A lender needs a way to check those records and to see where each number came from.
 
-Turn mobile-money messages, informal ledger records, receipts, and bills into traceable financial evidence for thin-file credit assessment. Human reviewers inspect and corroborate financial records through an underwriting workflow backed by an immutable evidence ledger.
+## Users
 
-**Demo environment**
+- **Loan officer:** checks evidence, asks questions and decides.
+- **Borrower:** sees their own records in plain words and chooses what to share.
+- **Lender:** sees only what a borrower shared.
 
-This demonstration uses synthetic financial records only. Assessment outputs shown here are illustrative and are not lending decisions or validated individual creditworthiness. Agrogami does not represent sample outputs as validated lending decisions. Real underwriting-performance and fairness claims require representative pre-application records linked to mature repayment outcomes.
+Agrogami is not a lender and does not decide loans.
 
-Implemented: deterministic canonical ledger/features, candidate/model adapters, scoped research risk/calibration/explanation/fairness services, immutable snapshots, FastAPI, ten-page Streamlit application, synchronized project docs and authorized four-tool read-only Prism. Application/domain services are the sole source of financial logic.
+## What the product must do
 
-Acceptance criteria: Decimal money and aware timestamps; original candidates and hash/span/region provenance preserved; receipt/SMS reconciliation and transfer/receivable/reversal semantics; unknown evidence and explicit coverage; accepted/as-of-only 30/60/90 features; protected audit separation; scoped/null assessment output; immutable review/history; offline default tests; no invented checkpoints/data/metrics/deployment proof.
+1. Read wallet messages and statements with fixed rules, and keep the source of every value.
+2. Count each payment once. Cancel reversed payments. Leave out transfers between a person's own accounts.
+3. Send unclear records to a person.
+4. Treat missing records as unknown, never as zero.
+5. Give a score with reasons only when the evidence is good enough. Otherwise give no score and say what to add.
+6. Keep every original record. Add corrections beside it.
+7. Let a borrower share chosen parts for a limited time, log every view and stop at any time.
+8. Never let a generative model work out money, scores or fairness.
+9. Work in Bangla and English, and on a small phone.
 
-Product presentation: lead with the product name and tagline, followed by supporting copy and a secondary demo notice. Keep API URL, Demo credential and Applicant UUID in collapsed Developer settings. Primary evidence views use readable states and reasons; Technical evidence retains UUIDs, full JSON, spans, hashes, parser/template metadata, machine codes and version links. Financial Profile adds four summaries from existing values above the unchanged 30/60/90-day Detailed underwriting evidence tables. Assessment withheld explains insufficient evidence and preserves null scores; missing evidence never becomes a low score. Navigation is Overview, Applicant Evidence, Evidence Review, Event Ledger, Financial Profile, Assessment, Explanation, Fairness & Evaluation, Audit Trail and Documentation.
+## Where it stands
 
-The included synthetic intake/review/feature/assessment/correction flow is usable and tested through UI/API/MCP. Real trained financial extraction and linked-outcome validation remain blocked. Docker artifacts exist but their build/runtime is unverified on the current host.
+The web app, API, Prism, sharing, passports, officer tools and officer chat work with made-up applicants. The public demo is at https://agrogami.jmmn.tech. One co-owner's masked bKash records can be opened with the admin code only, and get no score.
 
-Next human work: manual UI review, Docker-capable validation, real datasets/annotations/checkpoints/outcomes, production security/operational readiness, explicitly authorized deployment and evidence-based proof recording. No handoff to another coding agent is required for the local implementation pass.
+Not done yet:
+
+- a test against real repayments, which needs a lender's past loans and consent
+- a first lender
+- sign-in for borrowers and personal accounts for staff
+- trained models for photos, notebooks and Bangla handwriting
+- encryption, deletion, tested backups, and outside legal and security reviews
+
+See `docs/limitations.md` for the full list and `docs/claims-register.md` for the evidence behind each claim.

@@ -6,7 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="AGROGAMI_", env_file=".env", extra="ignore", populate_by_name=True)
+    model_config = SettingsConfigDict(env_prefix="AGROGAMI_", env_file=".env", extra="ignore", populate_by_name=True,
+                                      env_ignore_empty=True)  # a name without a value in .env means "not set"
     env: str = "development"
     database_url: str = Field(default="sqlite:///private_data/agrogami.db", repr=False,
                               validation_alias=AliasChoices("AGROGAMI_DATABASE_URL", "DATABASE_URL"))
@@ -26,7 +27,14 @@ class Settings(BaseSettings):
     layoutlmv3_checkpoint: Path | None = None
     api_url: str = "http://127.0.0.1:8000"
     public_api_url: str = "http://127.0.0.1:8000"
+    # "Label|UUID": one extra Demo-applicant entry, honoured only in local demo mode. Unset by default;
+    # set per-process by a private local launcher, never committed or deployed.
+    ui_local_applicant: str | None = Field(default=None, repr=False)
     docs_dir: Path = Path("docs")
+    # Aggregate SYNTHETIC_DEMO evaluation written by scripts/evaluate_models.py; missing means "not evaluated".
+    evaluation_report_path: Path = Path("data/evaluation/report.json")
+    # Synthetic-attribute audit mechanics (scripts/audit_synthetic_fairness.py); reviewer/admin only.
+    fairness_audit_path: Path = Path("data/evaluation/fairness_audit.json")
     mcp_enabled: bool = False
     mcp_host: str = "127.0.0.1"
     mcp_port: int = Field(default=8001, ge=1, le=65535)

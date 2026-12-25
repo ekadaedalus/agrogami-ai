@@ -9,3 +9,7 @@ DEMO_APPLICANTS = {
     "Rahim — synthetic furniture workshop (scored)": RAHIM_APPLICANT_ID,
     "Abstention demo — insufficient evidence": ABSTENTION_APPLICANT_ID,
 }
+
+# Built when the API starts (agrogami.borrower.cases), so they are not in DEMO_APPLICANTS: the stored demo has no records of them.
+HABIB_APPLICANT_ID = uuid5(NAMESPACE_URL, "agrogami-synthetic:applicant:habib-farmer-v1")
+SHIRIN_APPLICANT_ID = uuid5(NAMESPACE_URL, "agrogami-synthetic:applicant:shirin-grocery-loan-v1")

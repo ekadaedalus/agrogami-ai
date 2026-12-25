@@ -1,6 +1,6 @@
 # Feature dictionary v1.0
 
-Second pass preserves every formula and feature schema below. Risk artifacts select an explicit ordered numeric subset of one declared window. Missing or structured values fail risk-vector construction; protected audit columns are not model features. No raw extraction is projected into risk inputs. Required feature coverage reasons also prevent assessment scoring.
+Risk artifacts select an explicit ordered numeric subset of one declared window. Missing or structured values fail risk-vector construction; protected audit columns are not model features. No raw extraction is projected into risk inputs. Required feature coverage reasons also prevent assessment scoring.
 
 Project display mapping is a downstream transformation of calibrated probability: `600+40*log2((1-p)/(9p))`, internal p clamp [1e-9,1-1e-9], integer rounding after clipping to [300,850]. Approximately p=.10→600, .05→643, .20→553. Both unclipped and clipped results are retained. This is not FICO, not bureau-equivalent, does not create calibration and is not an approval decision.
 
@@ -39,6 +39,6 @@ Obligations may originate before the window; their due dates determine the punct
 
 Full reversal semantics cancel the linked original and reversal as an economic pair, including originals outside the window. Partial reversals and mismatched fees require review; v1 does not model refunds as new standalone income. Cash-in/out and own-transfer fees require a separate explicitly external fee event if they are to enter cash-flow features. No consolidated multi-account balance aggregation is implemented. Coverage uses UTC full days; non-midnight scoring cannot certify all full-day ratios in v1.
 
-## UI and MCP presentation
+## How the older interface and Prism show them
 
 Financial Profile displays the actual 30/60/90 schema values, contributing_event_ids and reasons under Detailed underwriting evidence. Summary cards for verified inflow, evidence coverage, payment history and balance history use existing backend values and explicit availability; they do not add financial calculations or certify complete histories. None remains Unavailable, never zero. UI does not attest completeness from intake or calculate alternate financial features. Primary reasons use readable descriptions, including Payment history unavailable — complete obligation history is missing, while Technical evidence retains the exact complete_obligation_denominator_unknown code and complete payload. Audit Trail exposes event/snapshot lineage, and corrections reference newly computed versions while old snapshots remain unchanged. Project score remains downstream scoped research output, absent by default.

@@ -1,6 +1,7 @@
 """Streamlit underwriting evidence workflow. No financial arithmetic lives here."""
 import base64
 import json
+from decimal import Decimal
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -11,6 +12,7 @@ from agrogami.assessment import AssessmentSnapshot, SnapshotStatus
 from agrogami.schemas import CanonicalEvent, ValidationStatus
 from agrogami.validation.rules import lineage_current_ids, reconcile
 from agrogami.ui.api_client import APIClient, ClientError
+from agrogami.ui import evaluation_page
 from agrogami.ui.samples import SCENARIOS, sample_sms, synthetic_account
 from agrogami.ui.formatting import display, money, humanize, short_id, source_label, financial_summary
 from agrogami.ui.i18n import (BANGLA_FONT_IMPORT, BANGLA_FONT_RULES, DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_NAMES,
@@ -32,6 +34,35 @@ TRANSLATED_SELECTBOXES = ("demo_applicant", "synthetic_scenario", "review_event"
 def page_icon() -> str | None:
     """Project favicon; a missing asset falls back to Streamlit's default instead of failing."""
     return str(FAVICON) if FAVICON.is_file() else None
+
+
+def local_applicants(settings: Settings) -> dict[str, UUID]:
+    """Demo applicants plus the optional local-only entry ("Label|UUID"), honoured only in local demo mode."""
+    applicants = dict(DEMO_APPLICANTS)
+    if settings.local_demo_mode and settings.ui_local_applicant:
+        label, _, identifier = settings.ui_local_applicant.rpartition("|")
+        if label.strip():
+            applicants[label.strip()] = UUID(identifier.strip())
+    return applicants
+
+
+def effective_changes(event: CanonicalEvent, text: str) -> dict[str, object]:
+    """The submitted fields that actually differ from the event; a correction that changes nothing is refused.
+
+    Raises ValueError when the text is not a JSON object. Unknown field names are kept so the API rejects them.
+    """
+    parsed = json.loads(text) if text.strip() else {}
+    if not isinstance(parsed, dict):
+        raise ValueError("changes must be a JSON object")
+    current = event.model_dump(mode="json")
+
+    def same(old: object, new: object) -> bool:
+        try:
+            return Decimal(str(old)) == Decimal(str(new))
+        except (ArithmeticError, ValueError):
+            return str(old) == str(new)
+
+    return {key: value for key, value in parsed.items() if key not in current or not same(current[key], value)}
 
 
 def shown(prefix: str, value: str, lang: str | None = None) -> str:
@@ -253,18 +284,23 @@ def main() -> None:
         st.title(shown("page.", page))
         st.caption(t("helper." + page))
     with st.container(key="demo_notice"):
-        st.warning(t("demo.notice"), icon="⚠️")
+        notice = st.empty()  # Fairness & Evaluation merges its own notices into this one box.
+        notice.warning(t("demo.notice"), icon="⚠️")
     settings = Settings()
-    choice = st.sidebar.selectbox(t("sidebar.demo_applicant"), (CUSTOM_APPLICANT, *DEMO_APPLICANTS),
+    applicants = local_applicants(settings)
+    choice = st.sidebar.selectbox(t("sidebar.demo_applicant"), (CUSTOM_APPLICANT, *applicants),
                                   format_func=lambda name: shown("applicant.", name, lang), key="demo_applicant")
+    if choice in applicants and choice not in DEMO_APPLICANTS:
+        st.error("**Real data, local only.** This applicant's records are real mobile-money SMS, shown on this "
+                 "computer with the owner's consent. The banner above applies to the synthetic demo applicants.")
     previous_choice = st.session_state.get("selected_demo")
     if previous_choice is not None and previous_choice != choice:
         # Switching applicants must not carry another applicant's assessment or intake job forward.
         for stale in ("assessment_id", "job"):
             st.session_state.pop(stale, None)
     st.session_state["selected_demo"] = choice
-    if choice in DEMO_APPLICANTS:
-        st.session_state["applicant"] = str(DEMO_APPLICANTS[choice])
+    if choice in applicants:
+        st.session_state["applicant"] = str(applicants[choice])
     with st.sidebar.expander(t("sidebar.developer_settings"), expanded=False):
         api_url = (st.text_input(t("sidebar.api_url"), settings.api_url, key="api_url")
                    if settings.local_demo_mode else settings.api_url)
@@ -276,11 +312,11 @@ def main() -> None:
                                        key=f"applicant_uuid:{applicant_default}")
     try:
         client = APIClient(api_url, token)
-        applicant = DEMO_APPLICANTS[choice] if choice in DEMO_APPLICANTS else UUID(applicant_text)
+        applicant = applicants[choice] if choice in applicants else UUID(applicant_text)
 
         def latest_stored_assessment() -> None:
             """Demo applicants open on their most recent stored assessment."""
-            if choice in DEMO_APPLICANTS and not st.session_state.get("assessment_id"):
+            if choice in applicants and not st.session_state.get("assessment_id"):
                 history = client.request("GET", f"/api/v1/applicants/{applicant}/assessments")
                 if history:
                     st.session_state["assessment_id"] = history[-1]["assessment_id"]
@@ -363,14 +399,25 @@ def main() -> None:
                                         key="review_event")
                 show_event(choices[event_id])
                 with st.expander(t("tech.label_context", context=t("ctx.corroborated_changes")), expanded=False):
-                    changes = st.text_area(t("review.changes"), '{"ownership":"external"}', key="review_changes")
-                reason = st.text_input(t("review.reason"), "Synthetic ownership corroborated", key="review_reason")
+                    changes = st.text_area(t("review.changes"), "", placeholder='{"ownership": "external"}',
+                                           key="review_changes")
+                reason = st.text_input(t("review.reason"), "", key="review_reason")
                 alias = st.text_input(t("review.alias"), "reviewer-demo", key="review_alias")
                 if st.button(t("review.append"), key="append_review"):
-                    reviewed = client.request("POST", f"/api/v1/events/{event_id}/review",
-                        {"changes": json.loads(changes), "reason": reason, "reviewer_alias": alias})
-                    st.success(t("review.appended"))
-                    show_event(CanonicalEvent.model_validate(reviewed))
+                    try:
+                        effective = effective_changes(choices[event_id], changes)
+                    except ValueError:
+                        effective = None
+                        st.error(t("review.changes_invalid"))
+                    if effective is not None and not effective:
+                        st.error(t("review.no_changes"))
+                    elif effective and not reason.strip():
+                        st.error(t("review.reason_required"))
+                    elif effective:
+                        reviewed = client.request("POST", f"/api/v1/events/{event_id}/review",
+                            {"changes": effective, "reason": reason.strip(), "reviewer_alias": alias})
+                        st.success(t("review.appended"))
+                        show_event(CanonicalEvent.model_validate(reviewed))
             with st.expander(t("tech.label_context", context=t("ctx.candidate_acceptance")), expanded=False):
                 st.caption(t("review.candidate_only_caption"))
                 event_json = st.text_area(t("review.candidate_json"), "", key="candidate_event_json")
@@ -403,6 +450,17 @@ def main() -> None:
             show_financial_profile(features)
         elif page == "Assessment":
             latest_stored_assessment()
+            # Only the local real-data applicant gets the what-if; the synthetic demo applicants never do.
+            local_only = choice in applicants and choice not in DEMO_APPLICANTS
+            what_if = (settings.local_demo_mode and local_only
+                       and st.toggle(t("whatif.toggle"), key="what_if", help=t("whatif.help")))
+            if what_if:
+                # Computed on request and never saved: switching off returns to the real assessment.
+                result = AssessmentSnapshot.model_validate(
+                    client.request("POST", f"/api/v1/applicants/{applicant}/what-if-assessment"))
+                st.warning(t("whatif.banner"), icon="⚠️")
+                show_assessment(result)
+                st.stop()
             if st.button(t("assess.run"), key="run_assessment"):
                 now = datetime.now(timezone.utc)
                 result = client.request("POST", "/api/v1/assessments", {"applicant_id": str(applicant),
@@ -449,7 +507,20 @@ def main() -> None:
             else:
                 prompt.info(t("explain.prompt"))
         elif page == "Fairness & Evaluation":
-            st.info(t("fair.not_evaluated"))
+            # Real linked-outcome evaluation does not exist; this stays true whatever the synthetic report says.
+            report = client.evaluation_report()
+            notices = [t("demo.notice")] + ([t("eval.notice")] if report is not None else []) + [t("fair.not_evaluated")]
+            notice.warning("\n\n".join(notices), icon="⚠️")
+            if report is not None:
+                evaluation_page.render(report)
+                try:
+                    audit, restricted = client.fairness_audit(), False
+                except ClientError as exc:
+                    if exc.status not in (401, 403):
+                        raise
+                    audit, restricted = None, True
+                evaluation_page.fairness_audit_section(audit, restricted)
+            st.subheader(t("fair.stored_heading"))
             with st.expander(t("fair.advanced"), expanded=False):
                 identifier = st.text_input(t("fair.evaluation_uuid"), key="evaluation_uuid")
             if identifier:

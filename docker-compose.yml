@@ -1,43 +1,173 @@
+# The public SYNTHETIC demo on one server. Guide: docs/deployment.md
+# Only this machine can open ports 3000 and 8000. Visitors arrive through the Cloudflare tunnel. PostgreSQL has no
+# port at all: only the containers on the "data" network reach it.
+name: agrogami
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+x-python: &python
+  <<: *service
+  image: agrogami-app:${AGROGAMI_IMAGE_TAG:-latest}
+  build: .
+
+x-python-env: &python-env
+  AGROGAMI_ENV: deployment
+  AGROGAMI_LOCAL_DEMO_MODE: "false"
+  AGROGAMI_ENABLE_REAL_MODELS: "false"
+  AGROGAMI_DATABASE_URL: postgresql://agrogami:${POSTGRES_PASSWORD:?set it in .env}@postgres:5432/agrogami
+  AGROGAMI_PRIVATE_DATA_DIR: /app/private_data/demo/private
+
+# Who may read what. Compose reads the values from .env. An optional name left empty means "not set".
+# Every setting is listed by name, so nothing else in .env can reach a container. AGROGAMI_TRUST_REAL_TOTALS_PATH is
+# missing on purpose: those totals stay on the owner's PC.
+x-access-env: &access-env
+  AGROGAMI_DEMO_TOKENS: ${AGROGAMI_DEMO_TOKENS:?set the access code in .env, see docs/deployment.md}
+  AGROGAMI_APPLICANT_GRANTS: ${AGROGAMI_APPLICANT_GRANTS:-}
+  AGROGAMI_LENDING_DESK_USERS: ${AGROGAMI_LENDING_DESK_USERS:-}
+  AGROGAMI_MCP_AUTH_TOKEN: ${AGROGAMI_MCP_AUTH_TOKEN:-}
+
 services:
-  api:
-    build: .
-    ports: ["127.0.0.1:8000:8000"]
+  postgres:
+    <<: *service
+    image: postgres:18.7
+    shm_size: 128mb
     environment:
-      AGROGAMI_DATABASE_URL: sqlite:////app/private_data/agrogami.db
-      AGROGAMI_PRIVATE_DATA_DIR: /app/private_data
-      AGROGAMI_DEMO_TOKENS: ${AGROGAMI_DEMO_TOKENS:-{}}
-      AGROGAMI_LOCAL_DEMO_MODE: "false"
-      AGROGAMI_APPLICANT_GRANTS: ${AGROGAMI_APPLICANT_GRANTS:-{}}
-    volumes: ["private_data:/app/private_data"]
-  ui:
-    build: .
-    command: ["python", "-m", "streamlit", "run", "src/agrogami/ui/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
-    ports: ["127.0.0.1:8501:8501"]
-    environment:
-      AGROGAMI_API_URL: http://api:8000
-      AGROGAMI_PUBLIC_API_URL: http://127.0.0.1:8000
-      AGROGAMI_LOCAL_DEMO_MODE: "false"
+      POSTGRES_USER: agrogami
+      POSTGRES_DB: agrogami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes: ["postgres:/var/lib/postgresql"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agrogami", "-d", "agrogami"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # Runs once per start: creates the tables and imports the synthetic demo if the database is empty.
+  setup:
+    <<: *python
+    restart: "no"
+    command: ["python", "deploy/seed.py"]
+    environment: *python-env
+    volumes:
+      - evidence:/app/private_data
+      - {type: bind, source: ./private_data/demo, target: /bundle, read_only: true, bind: {create_host_path: false}}
+    networks: [data]
     depends_on:
-      api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
-  prism:
-    build: .
-    profiles: ["mcp"]
-    command: ["python", "-m", "agrogami.mcp.server"]
-    ports: ["127.0.0.1:8001:8001"]
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *python
     environment:
-      AGROGAMI_DATABASE_URL: sqlite:////app/private_data/agrogami.db
-      AGROGAMI_PRIVATE_DATA_DIR: /app/private_data
-      AGROGAMI_MCP_ENABLED: "true"
-      AGROGAMI_MCP_HOST: 0.0.0.0
-      AGROGAMI_MCP_AUTH_TOKEN: ${AGROGAMI_MCP_AUTH_TOKEN:-}
-      AGROGAMI_DEMO_TOKENS: ${AGROGAMI_DEMO_TOKENS:-{}}
-      AGROGAMI_LOCAL_DEMO_MODE: "false"
-      AGROGAMI_APPLICANT_GRANTS: ${AGROGAMI_APPLICANT_GRANTS:-{}}
-    volumes: ["private_data:/app/private_data"]
+      <<: [*python-env, *access-env]
+      AGROGAMI_LENDING_PASSPORT_KEY: ${AGROGAMI_LENDING_PASSPORT_KEY:-}
+      AGROGAMI_TRUST_REAL_RECORDS_PATH: ${AGROGAMI_TRUST_REAL_RECORDS_PATH:-}
+      AGROGAMI_OPERATIONS_LOAD_TEST_PATH: ${AGROGAMI_OPERATIONS_LOAD_TEST_PATH:-}
+      AGROGAMI_CHAT_API_KEY: ${AGROGAMI_CHAT_API_KEY:-}
+      AGROGAMI_CHAT_PROVIDER: ${AGROGAMI_CHAT_PROVIDER:-}
+      AGROGAMI_CHAT_MODEL: ${AGROGAMI_CHAT_MODEL:-}
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - evidence:/app/private_data
+      - ./deploy/results:/app/deploy/results:ro
+      - ./private_data/published:/app/published:ro  # only the masked file, see docs/deployment.md
+    networks: [data, front]
+    depends_on:
+      setup: {condition: service_completed_successfully}
     healthcheck:
-      disable: true
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  worker:
+    <<: *python
+    command: ["python", "deploy/worker.py"]
+    environment:
+      <<: *python-env
+      AGROGAMI_OPERATIONS_API_URL: ${AGROGAMI_OPERATIONS_API_URL:-http://api:8000}
+      AGROGAMI_OPERATIONS_WEB_URL: ${AGROGAMI_OPERATIONS_WEB_URL:-http://web:3000}
+    networks: [data, front]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/worker-alive') > 180)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  web:
+    <<: *service
+    image: agrogami-web:${AGROGAMI_IMAGE_TAG:-latest}
+    build:
+      context: ./frontend
+      dockerfile: ../deploy/web.Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [front]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Off until you ask for it, so everything can be checked before visitors arrive:
+  #   docker compose --profile tunnel up -d
+  cloudflared:
+    <<: *service
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - {type: bind, source: ./private_data/cloudflared, target: /etc/cloudflared, read_only: true, bind: {create_host_path: false}}
+    networks: [front]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+
+  # The officer chat reads records through it. It shares the API's network and listens on 127.0.0.1 there, so only the API
+  # can call it. It has no port on this machine, and the tunnel has no route to it.
+  prism:
+    <<: *python
+    command: ["python", "-m", "agrogami.mcp.server"]
+    environment:
+      <<: [*python-env, *access-env]
+      AGROGAMI_MCP_ENABLED: "true"
+      AGROGAMI_MCP_HOST: 127.0.0.1
+    network_mode: service:api
+    volumes: ["evidence:/app/private_data:ro"]
+    depends_on:
+      api: {condition: service_healthy, restart: true}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 4).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # The Telegram demo bot. Off until you ask for it, because it needs a token:
+  #   docker compose --profile telegram up -d
+  # It reads made-up SMS only. It gets no database, no files and no access code.
+  telegram:
+    <<: *python
+    profiles: [telegram]
+    command: ["python", "-m", "scripts.run_telegram"]
+    environment:
+      AGROGAMI_CHANNELS_TELEGRAM_TOKEN: ${AGROGAMI_CHANNELS_TELEGRAM_TOKEN:-}
+    networks: [front]
+
+networks:
+  front:
+  data:
+    internal: true
+
 volumes:
-  private_data:
+  postgres:
+  evidence:

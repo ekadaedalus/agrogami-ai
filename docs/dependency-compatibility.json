@@ -75,6 +75,18 @@
     "Markdown": {
       "version": "3.11",
       "status": "imported"
+    },
+    "pdfplumber": {
+      "version": "0.11.10",
+      "status": "imported"
+    },
+    "pdfminer.six": {
+      "version": "20260107",
+      "status": "imported"
+    },
+    "pypdfium2": {
+      "version": "5.15.2",
+      "status": "imported"
     }
   }
 }

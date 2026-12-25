@@ -1,0 +1,224 @@
+{
+  "loading": "Loading…",
+  "retry": "Try again",
+  "unknown": "Unknown",
+  "whose": "Whose record?",
+  "noApplicants": "This access code opens no borrower record here.",
+  "howLong": "For how long?",
+  "days": "{days} days",
+  "intro": {
+    "share": "You decide which lender sees your record, what they see and for how long. You can stop it at any time.",
+    "passport": "A signed summary of the evidence, with an end date. Anyone can scan the QR code to check that it is real.",
+    "lender": "Read a case in 30 seconds, ask for what is missing and write down your reasons. People decide. Agrogami never approves or rejects a loan."
+  },
+  "access": {
+    "loading": "Loading…",
+    "label": "Access code",
+    "help": "Use the code you were given. It stays in this browser tab only and is gone when you close the tab. If Agrogami runs on your own computer in demo mode, leave this empty.",
+    "signIn": "Sign in",
+    "signInAgain": "Sign in again",
+    "signOut": "Sign out",
+    "signedIn": "You are signed in with an access code.",
+    "localDemo": "Local demo, without an access code.",
+    "wrong": "This access code does not work. Check it and try again.",
+    "missing": "An access code is needed here.",
+    "tooMany": "Too many wrong codes were tried. Wait 15 minutes, then try again.",
+    "offline": "Sign-in could not be checked. The service may be offline. Try again."
+  },
+  "problem": {
+    "signedOut": "Your access code no longer works.",
+    "refused": "You may not open this. The borrower may have stopped sharing, or the time may be over.",
+    "noEvidence": "There is no accepted evidence yet, so there is nothing to sign.",
+    "unavailable": "Passports are not available: the signing key is not set up, or the service is offline.",
+    "failed": "That did not work. Try again."
+  },
+  "applicants": {
+    "rahim": "Rahim, furniture workshop (synthetic)",
+    "withheld": "Applicant with too little evidence (synthetic)",
+    "other": "Applicant {id}"
+  },
+  "sections": {
+    "summary": { "name": "Summary", "about": "Money in and out, days covered and what is missing" },
+    "transactions": { "name": "Transactions", "about": "Date, type and amount of each accepted record. Other people's names and numbers are left out." },
+    "assessment": { "name": "Assessment", "about": "The score, or that the score is withheld" },
+    "reasons": { "name": "Reasons", "about": "What moved the score and by how much, with the amounts behind it" }
+  },
+  "consentState": {
+    "active": "Sharing now",
+    "revoked": "Stopped by you",
+    "expired": "Time is over",
+    "replaced": "Replaced by a newer choice"
+  },
+  "caseState": {
+    "active": "Shared",
+    "revoked": "The borrower stopped sharing",
+    "expired": "The sharing time is over",
+    "not_shared": "Not shared with this lender"
+  },
+  "share": {
+    "now": "Who can see it now",
+    "nobody": "No lender can see this record.",
+    "until": "Until <date></date>",
+    "stop": "Stop sharing",
+    "new": "Share with a lender",
+    "newNote": "A new choice replaces the earlier one for the same lender.",
+    "who": "Which lender?",
+    "trial": "Trial, name not checked",
+    "what": "What may they see?",
+    "submit": "Share",
+    "done": "Shared. You can stop it above.",
+    "requests": "Lenders ask for more evidence"
+  },
+  "items": {
+    "statement_pdf": "Statement (PDF)",
+    "more_sms": "More SMS messages",
+    "daily_balances": "Balance for every day",
+    "bill_receipts": "Bill and instalment receipts"
+  },
+  "log": {
+    "title": "Who looked",
+    "note": "Every time a lender opens this record it is written here, also when it was refused. Reads with an Agrogami access code are added up for each day. Newest first.",
+    "empty": "Nobody has opened this record through sharing yet.",
+    "staff": "Agrogami access code",
+    "times": "{count} times that day",
+    "opened": "Opened",
+    "refused": {
+      "NO_CONSENT": "Refused: not shared",
+      "REVOKED": "Refused: sharing was stopped",
+      "EXPIRED": "Refused: time is over",
+      "OUT_OF_SCOPE": "Refused: this part was not shared",
+      "NOT_SYNTHETIC": "Refused: synthetic records only"
+    },
+    "actor": {
+      "lender_key": "lender's system",
+      "field_officer": "field officer",
+      "branch_manager": "branch manager",
+      "auditor": "auditor",
+      "agrogami_staff": "direct access"
+    },
+    "channel": { "api": "API", "prism": "Prism", "desk": "lender desk" }
+  },
+  "facts": {
+    "records": "Accepted records",
+    "days": "Days covered",
+    "dayCount": "{covered} of {total}",
+    "in": "Money in",
+    "out": "Money out",
+    "lowest": "Lowest balance seen",
+    "complete": "Totals for {days} days, with every day covered.",
+    "partial": "Totals for {days} days. Some days are missing, so the real totals may differ."
+  },
+  "assessment": {
+    "score": "Illustrative score {score}",
+    "scoreNote": "On a scale of 300 to 850, from a model trained on synthetic data. It is not a lending decision.",
+    "withheld": "Score withheld",
+    "insufficient": "There is not enough evidence. This is not a low score.",
+    "needsReview": "Some evidence still needs checking. This is not a low score.",
+    "none": "This record has not been assessed yet."
+  },
+  "passport": {
+    "checkOne": "Check a passport someone gave you",
+    "create": "Create a passport",
+    "another": "Create another passport",
+    "createNote": "It holds today's summary and assessment. Later records do not change it, but a correction to a record behind it does.",
+    "submit": "Sign and create",
+    "earlier": "Other passports",
+    "qr": "QR code that opens the public check of this passport",
+    "scan": "Scan to check. The check shows no personal or financial data.",
+    "issued": "Issued",
+    "expires": "Valid until",
+    "download": "Download passport file",
+    "downloadNote": "The file contains the numbers above. Give it only to someone who may see them. They can check on the QR page that no number was changed.",
+    "revoke": "Cancel passport"
+  },
+  "verify": {
+    "title": "Check a passport",
+    "noToken": "Scan the QR code on a passport, or choose a passport file below.",
+    "status": {
+      "valid": "Valid",
+      "expired": "Expired",
+      "revoked": "Cancelled",
+      "changed": "Changed",
+      "unconfirmed": "Cannot be confirmed"
+    },
+    "about": {
+      "valid": "Agrogami signed this passport, it has not expired and nothing behind it was corrected.",
+      "expired": "Agrogami signed this passport, but its time is over. Ask for a new one.",
+      "revoked": "Its owner cancelled this passport. Do not rely on it.",
+      "changed": "This passport is not as it was signed. Do not rely on it.",
+      "unconfirmed": "The signature is real, but this passport is not in our records. We cannot tell whether it was cancelled."
+    },
+    "changed": {
+      "signature": "The code does not match our signature. It was changed, copied incompletely or not made by us.",
+      "content": "The file does not match this passport. A number was changed, or the file belongs to another passport. Do not rely on it.",
+      "records": "A record behind this passport was corrected after signing. Ask for a new one."
+    },
+    "issued": "Issued:",
+    "expires": "Valid until:",
+    "fileMatches": "The numbers in the file are exactly the ones that were signed.",
+    "fileNotChecked": "Only the QR code was checked. To check the numbers too, ask for the passport file.",
+    "privacy": "This page shows no name, amount or score. A valid passport means the summary was not changed. It does not prove who is holding it, and it is not a loan approval.",
+    "fileTitle": "Check the numbers in a passport file",
+    "fileNote": "The file is sent to Agrogami for this check and is not saved.",
+    "fileLabel": "Passport file",
+    "fileUnreadable": "This is not an Agrogami passport file."
+  },
+  "roles": {
+    "field_officer": { "name": "Field officer", "about": "Can read shared cases, ask for evidence and write notes." },
+    "branch_manager": { "name": "Branch manager", "about": "Can read shared cases, ask for evidence, and write notes and decisions." },
+    "auditor": { "name": "Auditor", "about": "Can read everything in shared cases, but change nothing." }
+  },
+  "desk": {
+    "cases": "Cases",
+    "open": "Open case",
+    "askToShare": "Only the borrower can share it",
+    "briefNote": "30-second brief from stored records",
+    "checkFirst": "Check this first",
+    "nothingMissing": "Nothing is marked as missing.",
+    "readOnly": "Auditors read only. Requests and notes are switched off for this role.",
+    "request": "Ask for more evidence",
+    "requestNote": "The borrower sees the request on the sharing page.",
+    "requestWhat": "What is needed?",
+    "message": "Message (optional)",
+    "send": "Send request",
+    "sent": "Request saved.",
+    "note": "Write a note",
+    "noteNote": "The borrower does not see notes. Agrogami stores them and acts on nothing.",
+    "noteKind": "What kind of note?",
+    "noteText": "Your reasons, in your own words",
+    "save": "Save note",
+    "saved": "Note saved.",
+    "history": "Requests and notes",
+    "noHistory": "Nothing written yet.",
+    "noReasons": "No reason was stored with this assessment.",
+    "notShared": "Not shared by the borrower: {section}",
+    "transactionCount": "Newest {shown} of {total} accepted records",
+    "date": "Date",
+    "direction": "Direction",
+    "amount": "Amount"
+  },
+  "entryKind": {
+    "request": "Evidence request",
+    "note": "Note",
+    "decision": "Decision by a person"
+  },
+  "directions": {
+    "INFLOW": "In",
+    "OUTFLOW": "Out",
+    "NEUTRAL": "No movement",
+    "UNKNOWN": "Unknown"
+  },
+  "checks": {
+    "RECORDS_WAITING": "Some records are still waiting for review.",
+    "NOT_ASSESSED": "This record has not been assessed yet.",
+    "DAYS_MISSING": "Some days have no complete record.",
+    "BALANCES_INCOMPLETE": "The daily balances are not complete.",
+    "BILLS_UNKNOWN": "There is no complete record of bills and instalments. That does not mean they were unpaid.",
+    "NEW_RECORDS": "Records arrived after the last assessment."
+  },
+  "reasonCodes": {
+    "LATE_VERIFIED_BILLS": "Some verified bills were paid after the due date.",
+    "LOWER_TAIL_LIQUIDITY": "On the lowest days, the balance was less than half of the average.",
+    "INSUFFICIENT_EVIDENCE": "The evidence is not complete. This says nothing about repayment."
+  }
+}

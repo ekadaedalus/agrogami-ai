@@ -15,13 +15,18 @@ from pydantic import AwareDatetime, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from agrogami.schemas import Contract, Source, CanonicalEvent, CandidateExtraction, Coverage, FeatureSnapshot
 from agrogami.config import Settings
+from agrogami.synthetic.identities import DEMO_APPLICANTS
 from agrogami.authorization import Principal, Role, authenticate, can_access_applicant
+from agrogami.attempts import WrongCodes, visitor_address
+from agrogami.lending.sharing import Section, log_staff_read
 from agrogami.storage import Store
 from agrogami.application import ApplicationService, Job, EvaluationRun
 from agrogami.assessment import AssessmentSnapshot
 from agrogami.explainability.core import EvidenceReason, TreeExplanation
 from agrogami import __version__
 from agrogami.fairness.metrics import FairnessReport
+from agrogami.evaluation.contracts import EvaluationReport
+from agrogami.evaluation.fairness_audit import FairnessAudit
 
 Record = TypeVar("Record")
 
@@ -131,11 +136,19 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
         configured = settings.demo_tokens
         tokens = {token: Role(role) for token, role in configured.items()}
 
-    def role(x_agrogami_token: Annotated[str | None, Header()] = None) -> Principal:
+    wrong_codes = WrongCodes()
+
+    def role(request: Request, x_agrogami_token: Annotated[str | None, Header()] = None) -> Principal:
         if x_agrogami_token is None and settings.local_demo_mode:
             return Principal(Role.viewer, authenticated=False, local_demo=True)
+        address = visitor_address(request)
+        # Checked before the code itself: during the wait, a right code gets the same answer as a wrong one.
+        if x_agrogami_token and (wait := wrong_codes.wait(address)):
+            raise HTTPException(429, "Too many wrong access codes", headers={"Retry-After": str(wait)})
         principal = authenticate(x_agrogami_token, settings, tokens=tokens)
         if principal is None:
+            if x_agrogami_token:
+                wrong_codes.add(address)
             raise HTTPException(401, "Valid credential required")
         return principal
 
@@ -224,7 +237,8 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
     def candidate(candidate_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
                   current: Annotated[Principal, Depends(reviewer)]) -> CandidateExtraction:
         record = found(service.store.get(CandidateExtraction, candidate_id))
-        source_access(current, record.source_id, service)
+        source = source_access(current, record.source_id, service)
+        log_staff_read(service.store.engine, source.applicant_id, Section.transactions)
         return record
 
     @app.post("/api/v1/intake/sms", response_model=Job, dependencies=[Depends(writer)], status_code=201)
@@ -297,13 +311,15 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
     def job(job_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
             current: Annotated[Principal, Depends(reader)]) -> Job:
         record = found(service.records.get(Job, job_id))
-        source_access(current, record.source_id, service)
+        source = source_access(current, record.source_id, service)
+        log_staff_read(service.store.engine, source.applicant_id, Section.transactions)
         return record
 
     @app.get("/api/v1/sources/{source_id}", response_model=Source, dependencies=[Depends(reader)])
     def source(source_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
                current: Annotated[Principal, Depends(reader)]) -> Source:
         record = source_access(current, source_id, service)
+        log_staff_read(service.store.engine, record.applicant_id, Section.transactions)
         safe_metadata = {k: v for k, v in record.metadata.items() if k in {"width", "height", "preprocess_version", "label"}}
         return Source.model_validate(record.model_dump() | {"metadata": safe_metadata})
 
@@ -311,6 +327,7 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
     def events(applicant_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
                current: Annotated[Principal, Depends(reader)]) -> list[CanonicalEvent]:
         applicant_access(current, applicant_id, service)
+        log_staff_read(service.store.engine, applicant_id, Section.transactions)
         return service.store.events(applicant_id)
 
     @app.post("/api/v1/events/{event_id}/review", response_model=CanonicalEvent, dependencies=[Depends(reviewer)])
@@ -324,6 +341,7 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
                  current: Annotated[Principal, Depends(reader)],
                  coverage_json: str | None = Query(default=None, max_length=50000)) -> dict[int, FeatureSnapshot]:
         applicant_access(current, applicant_id, service)
+        log_staff_read(service.store.engine, applicant_id, Section.summary)
         if coverage_json:
             coverage = Coverage.model_validate_json(coverage_json)
         else:
@@ -337,6 +355,7 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
                          current: Annotated[Principal, Depends(reader)]) -> list[FeatureSnapshot]:
         """Stored snapshots keep the scoring time and attested coverage they were computed with."""
         applicant_access(current, applicant_id, service)
+        log_staff_read(service.store.engine, applicant_id, Section.summary)
         return service.store.snapshots(applicant_id)
 
     @app.post("/api/v1/candidates/{candidate_id}/review", response_model=CanonicalEvent, dependencies=[Depends(reviewer)], status_code=201)
@@ -355,17 +374,35 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
         return public_snapshot(service.assessment(applicant_id=payload.applicant_id, t0=payload.assessment_time, coverage=payload.coverage,
                                   window_days=payload.window_days, previous_id=payload.supersedes_assessment_id))
 
+    @app.post("/api/v1/applicants/{applicant_id}/what-if-assessment", response_model=AssessmentSnapshot,
+              dependencies=[Depends(reviewer)])
+    def what_if_assessment(applicant_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
+                           current: Annotated[Principal, Depends(reviewer)]) -> AssessmentSnapshot:
+        """Local demo only: score with invented bills and assumed-complete days. Never saved; labelled WHAT-IF."""
+        if not settings.local_demo_mode or applicant_id in set(DEMO_APPLICANTS.values()):
+            raise HTTPException(404, "Not found")  # never for the synthetic demo applicants
+        applicant_access(current, applicant_id, service)
+        history = service.records.assessments(applicant_id)
+        if not history or service.model is None:
+            raise HTTPException(409, "Run a real assessment first")
+        latest = history[-1]
+        log_staff_read(service.store.engine, applicant_id, Section.assessment)
+        return public_snapshot(service.what_if_assessment(applicant_id, latest.assessment_time,
+                                                          latest.feature_snapshot.window_days))
+
     @app.get("/api/v1/assessments/{assessment_id}", response_model=AssessmentSnapshot, dependencies=[Depends(reader)])
     def get_assessment(assessment_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
                        current: Annotated[Principal, Depends(reader)]) -> AssessmentSnapshot:
         record = found(service.records.get(AssessmentSnapshot, assessment_id))
         applicant_access(current, record.applicant_id, service)
+        log_staff_read(service.store.engine, record.applicant_id, Section.assessment)
         return public_snapshot(record)
 
     @app.get("/api/v1/applicants/{applicant_id}/assessments", response_model=list[AssessmentSnapshot], dependencies=[Depends(reader)])
     def assessment_history(applicant_id: UUID, service: Annotated[ApplicationService, Depends(domain)],
                            current: Annotated[Principal, Depends(reader)]) -> list[AssessmentSnapshot]:
         applicant_access(current, applicant_id, service)
+        log_staff_read(service.store.engine, applicant_id, Section.assessment)
         return [public_snapshot(record) for record in service.records.assessments(applicant_id)]
 
     @app.get("/api/v1/assessments/{assessment_id}/explanation", response_model=ExplanationResponse, dependencies=[Depends(reader)])
@@ -373,6 +410,7 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
                     current: Annotated[Principal, Depends(reader)]) -> ExplanationResponse:
         record = found(service.records.get(AssessmentSnapshot, assessment_id))
         applicant_access(current, record.applicant_id, service)
+        log_staff_read(service.store.engine, record.applicant_id, Section.reasons)
         return ExplanationResponse(reasons=record.reasons, tree_shap=record.explanation_metadata, limitations=record.limitations)
 
     @app.get("/api/v1/evaluations/{run_id}", response_model=EvaluationRun, dependencies=[Depends(reader)])
@@ -383,6 +421,38 @@ def create_app(service: ApplicationService | None = None, *, tokens: dict[str, R
     @app.get("/api/v1/evaluations/{run_id}/fairness", response_model=FairnessReport, dependencies=[Depends(reviewer)])
     def fairness(run_id: UUID, service: Annotated[ApplicationService, Depends(domain)]) -> FairnessReport:
         return found(found(service.records.get(EvaluationRun, run_id)).fairness)
+
+    report_cache: dict[str, tuple[tuple[int, int], EvaluationReport]] = {}
+
+    def cached_report(path, contract, key: str):
+        """Validate the file against its contract; re-read only when its size or mtime changes."""
+        try:
+            stat = path.stat()
+        except FileNotFoundError:
+            raise HTTPException(404, "Record not found") from None
+        stamp = (stat.st_mtime_ns, stat.st_size)
+        hit = report_cache.get(key)
+        if hit is None or hit[0] != stamp:
+            hit = (stamp, contract.model_validate_json(path.read_bytes()))
+            report_cache[key] = hit
+        return hit[1]
+
+    # Aggregate SYNTHETIC_DEMO numbers only (no borrower evidence, no audit attributes): readable by viewers.
+    @app.get("/api/v1/evaluation/report", response_model=EvaluationReport, dependencies=[Depends(reader)])
+    def evaluation_report() -> EvaluationReport:
+        return cached_report(settings.evaluation_report_path, EvaluationReport, "report")
+
+    # Group-level audit output stays restricted like /evaluations/{id}/fairness, even though the attributes are synthetic.
+    @app.get("/api/v1/evaluation/fairness-audit", response_model=FairnessAudit, dependencies=[Depends(reviewer)])
+    def evaluation_fairness_audit() -> FairnessAudit:
+        return cached_report(settings.fairness_audit_path, FairnessAudit, "fairness_audit")
+
+    # One router file per product area; they share the checks above.
+    from agrogami.api import routers
+    dependencies = routers.RouterDependencies(reader=reader, writer=writer, reviewer=reviewer, domain=domain,
+                                              applicant_access=applicant_access)
+    for factory in routers.factories():
+        app.include_router(factory(dependencies))
     return app
 
 

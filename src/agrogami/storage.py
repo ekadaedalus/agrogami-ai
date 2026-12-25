@@ -5,7 +5,7 @@ Decimal and timestamps round-trip in JSON strings, avoiding SQLite float money.
 from pathlib import Path
 from typing import TypeVar
 from uuid import UUID, uuid4
-from sqlalchemy import ForeignKey, String, Text, create_engine, event as sql_event, select
+from sqlalchemy import ForeignKey, String, Text, create_engine, event as sql_event, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from sqlalchemy.engine import make_url
 from agrogami.schemas import (Contract, Source, CandidateExtraction, CanonicalEvent, Correction,
@@ -73,6 +73,12 @@ MODEL_ROWS = {Source: (SourceRow, "source_id"), CandidateExtraction: (CandidateR
               FeatureSnapshot: (SnapshotRow, "snapshot_id"), Assessment: (AssessmentRow, "assessment_id"),
               ProtectedAuditAttributes: (AuditRow, "applicant_id")}
 C = TypeVar("C", bound=Contract)
+SCHEMA_LOCK = 4_720_261  # arbitrary, but the same in every process: only one creates tables at a time
+
+
+def recorded_order(record: CanonicalEvent | Correction) -> tuple[object, str]:
+    """SQLite returns rows as they were added. PostgreSQL promises no order, so sort by recording time there."""
+    return record.created_at, str(record.event_id if isinstance(record, CanonicalEvent) else record.correction_id)
 
 
 class Store:
@@ -82,12 +88,18 @@ class Store:
             url = url.set(drivername="postgresql+psycopg")
         if url.get_backend_name() == "sqlite" and url.database not in {None, "", ":memory:"}:
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
-        self.engine = create_engine(url, echo=False, hide_parameters=True)
+        postgres = url.get_backend_name() == "postgresql"
+        # The database restarts separately from the API: replace dead connections, and fail fast while it is down.
+        options = {"pool_pre_ping": True, "connect_args": {"connect_timeout": 5}} if postgres else {}
+        self.engine = create_engine(url, echo=False, hide_parameters=True, **options)
         if self.engine.dialect.name == "sqlite":
             @sql_event.listens_for(self.engine, "connect")
             def foreign_keys(connection, record):
                 connection.execute("PRAGMA foreign_keys=ON")
-        Base.metadata.create_all(self.engine)
+        with self.engine.begin() as connection:
+            if postgres:
+                connection.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": SCHEMA_LOCK})
+            Base.metadata.create_all(connection)
 
     def _insert(self, session: Session, obj: Contract) -> None:
         row_type, key = MODEL_ROWS[type(obj)]
@@ -127,7 +139,8 @@ class Store:
     def events(self, applicant_id: UUID) -> list[CanonicalEvent]:
         with Session(self.engine) as session:
             rows = session.scalars(select(EventRow).where(EventRow.applicant_id == str(applicant_id))).all()
-            return [CanonicalEvent.model_validate_json(row.payload) for row in rows]
+            records = [CanonicalEvent.model_validate_json(row.payload) for row in rows]
+        return sorted(records, key=recorded_order) if self.engine.dialect.name == "postgresql" else records
 
     def snapshots(self, applicant_id: UUID) -> list[FeatureSnapshot]:
         """Read-only stored feature snapshots, ordered by scoring time then window."""
@@ -140,7 +153,8 @@ class Store:
         with Session(self.engine) as session:
             rows = session.scalars(select(CorrectionRow).where(
                 (CorrectionRow.original_id == str(event_id)) | (CorrectionRow.corrected_id == str(event_id)))).all()
-            return [Correction.model_validate_json(row.payload) for row in rows]
+            records = [Correction.model_validate_json(row.payload) for row in rows]
+        return sorted(records, key=recorded_order) if self.engine.dialect.name == "postgresql" else records
 
     def history(self, event_id: UUID) -> list[CanonicalEvent]:
         """Recover ancestors from any version, earliest first."""

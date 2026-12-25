@@ -3,19 +3,24 @@
 The original deterministic Store and its seven-table metadata remain unchanged.
 """
 import base64
+import hashlib
+from dataclasses import dataclass
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Literal, TypeVar, Callable
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from sqlalchemy import String, Text, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from pydantic import AwareDatetime, Field, model_validator
-from agrogami.schemas import (Contract, Source, SourceType, CanonicalEvent, CandidateExtraction,
+from agrogami.schemas import (Contract, Source, SourceType, CanonicalEvent, CandidateExtraction, CandidateField, Provenance,
                               TransactionType as T, TransactionDirection as D, ValidationStatus as V,
                               ReviewReason as R, Coverage, FeatureSnapshot, utcnow)
 from agrogami.storage import Store
 from agrogami.events.intake import intake
 from agrogami.extraction.sms import parse_sms
+from agrogami.extraction.bkash_statement import (Statement, StatementRow, parse_statement, slug as statement_slug,
+    TEMPLATE_VERSION as STATEMENT_TEMPLATE, PARSER as STATEMENT_PARSER, PARSER_VERSION as STATEMENT_PARSER_VERSION)
 from agrogami.extraction.documents import preprocess, line_regions, TrOCRAdapter, LayoutLMv3Adapter
 from agrogami.extraction.local_models import DebertaAdapter
 from agrogami.validation.rules import validate_event, review as review_event
@@ -26,6 +31,10 @@ from agrogami.risk.models import RiskModel, ValidationScope
 from agrogami.calibration.core import Calibrator, EvaluationLineage
 from agrogami.fairness.metrics import FairnessReport
 from agrogami.explainability.core import TreeExplanation
+
+
+WHAT_IF_BILLS = 3
+WHAT_IF_BILL_AMOUNT = Decimal("500.00")
 
 
 class BackendBase(DeclarativeBase):
@@ -48,6 +57,31 @@ class Job(Contract):
     status: Literal["NEEDS_REVIEW", "COMPLETED", "BLOCKED_MODEL_ARTIFACT"]
     reasons: tuple[str, ...] = ()
     created_at: AwareDatetime = Field(default_factory=utcnow)
+
+
+class StatementProposal(Contract):
+    event_id: UUID
+    source_id: UUID
+    row_index: int
+    changes: dict[str, object]
+
+
+@dataclass(frozen=True)
+class StatementIntake:
+    job: Job
+    account_id: UUID
+    provider: str
+    statement: Statement
+    parties: dict[int, str | None]
+    created_event_ids: tuple[UUID, ...]
+    matched: dict[int, tuple[UUID, ...]]
+
+
+@dataclass(frozen=True)
+class StatementReconciliation:
+    proposals: tuple[StatementProposal, ...]
+    disagreements: tuple[str, ...]
+    unresolved: tuple[str, ...]
 
 
 class EvaluationRun(Contract):
@@ -183,17 +217,20 @@ class ApplicationService:
             direction = {T.RECEIPT: D.INFLOW, T.SEND_MONEY: D.OUTFLOW, T.CASH_IN: D.INFLOW,
                          T.CASH_OUT: D.OUTFLOW, T.PAYMENT: D.OUTFLOW, T.REVERSAL: D.UNKNOWN}
             kind = T(fields["transaction_type"].normalized_value)
+            # A parser that states direction (bkash-real-v1) is used as-is; a missing fee stays missing.
+            flow = D(fields["direction"].normalized_value) if "direction" in fields else direction[kind]
             event = validate_event(CanonicalEvent(applicant_id=applicant_id, account_id=account_id,
                 source_id=source.source_id, source_type=source.source_type,
                 event_timestamp=fields["event_timestamp"].normalized_value, ingestion_timestamp=source.ingestion_timestamp,
-                transaction_type=kind, direction=direction[kind], amount=fields["amount"].normalized_value,
-                fee=fields["fee"].normalized_value, balance=fields["balance"].normalized_value if "balance" in fields else None,
+                transaction_type=kind, direction=flow, amount=fields["amount"].normalized_value,
+                fee=fields["fee"].normalized_value if "fee" in fields else None,
+                balance=fields["balance"].normalized_value if "balance" in fields else None,
                 provider=provider, transaction_reference=fields["transaction_reference"].normalized_value,
                 counterparty=fields["counterparty"].normalized_value if "counterparty" in fields else None,
                 source_provenance=fields["amount"].location,
                 ownership=self.ownership(applicant_id, account_id, provider,
                                          fields["counterparty"].normalized_value if "counterparty" in fields else None),
-                extractor_name="deterministic-synthetic-sms", extractor_version="1.0"))
+                extractor_name=fields["amount"].parser_name, extractor_version=fields["amount"].parser_version))
             # A reported balance that cannot follow its stored same-account neighbour is review evidence.
             if event.balance is not None and continuity_break(event, self.store.events(applicant_id)):
                 event = review_event(event, R.BALANCE_INCONSISTENCY)
@@ -218,6 +255,159 @@ class ApplicationService:
             target.unlink(missing_ok=True)
             raise
         return job
+
+    def statement_intake(self, *, applicant_id: UUID, account_id: UUID, content: bytes, provider: str,
+                         pseudonymize: Callable[[str], str] | None = None) -> "StatementIntake":
+        """Ingest a mobile-money PDF statement by filling only the gaps.
+
+        The whole statement is kept as one Source with a candidate field per row. Rows whose TrxID matches no
+        event already on this account become canonical events. Rows that match an existing event are only
+        recorded, so the same money is never counted twice; `statement_proposals` turns them into reviewer
+        corrections once every statement is in. If any whole-document check fails, no row becomes an event.
+        Phone numbers pass through `pseudonymize` before anything is stored.
+        """
+        alias = pseudonymize or (lambda value: value)
+        statement = parse_statement(content)
+        source = intake(content, applicant_id, SourceType.MOBILE_MONEY_STATEMENT, metadata={
+            "provider": provider, "template": STATEMENT_TEMPLATE, "rows": str(len(statement.rows)),
+            "period_start": str(statement.period_start), "period_end": str(statement.period_end)})
+        parties = {row.index: (alias(row.counterparty) if row.counterparty is not None
+                               and row.counterparty == row.number else row.counterparty) for row in statement.rows}
+
+        def provenance(row: StatementRow) -> Provenance:
+            return Provenance(source_hash=source.source_hash, page_number=row.page, provider=provider,
+                              template=f"{STATEMENT_TEMPLATE}:{statement_slug(row.label)}")
+
+        fields = {f"row:{row.index}": CandidateField(
+            raw_value="|".join(str(v) for v in (row.timestamp.isoformat(), row.label, parties[row.index],
+                row.out, row.inflow, "blank" if row.fee_blank else row.fee, row.balance, row.transaction_reference)),
+            normalized_value=None if row.fee is None else str(row.fee), confidence=Decimal(1),
+            location=provenance(row), parser_name=STATEMENT_PARSER, parser_version=STATEMENT_PARSER_VERSION)
+            for row in statement.rows}
+        candidate = CandidateExtraction(source_id=source.source_id, fields=fields)
+        by_reference = self._latest_by_reference(applicant_id, account_id)
+        created: list[CanonicalEvent] = []
+        matched: dict[int, tuple[UUID, ...]] = {}
+        if not statement.problems:
+            for row in statement.rows:
+                if row.transaction_reference in by_reference:
+                    matched[row.index] = tuple(e.event_id for e in by_reference[row.transaction_reference])
+                    continue
+                cp = parties[row.index]
+                # The document's own balance chain is verified row by row, so gap rows need no SMS neighbour.
+                created.append(validate_event(CanonicalEvent(applicant_id=applicant_id, account_id=account_id,
+                    source_id=source.source_id, source_type=source.source_type, event_timestamp=row.timestamp,
+                    ingestion_timestamp=source.ingestion_timestamp, transaction_type=row.kind, direction=row.direction,
+                    amount=row.amount, fee=row.fee, balance=row.balance, provider=provider,
+                    transaction_reference=row.transaction_reference, counterparty=cp,
+                    source_provenance=provenance(row), ownership=self.ownership(applicant_id, account_id, provider, cp),
+                    extractor_name=STATEMENT_PARSER, extractor_version=STATEMENT_PARSER_VERSION)))
+        job = Job(source_id=source.source_id, candidate_id=candidate.candidate_id, candidate_ids=(candidate.candidate_id,),
+                  status="NEEDS_REVIEW" if statement.problems or matched else "COMPLETED",
+                  reasons=statement.problems + (f"gap_rows_ingested:{len(created)}",
+                                                f"rows_matching_existing_events:{len(matched)}"))
+        directory = self.private_dir / "objects"
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / (str(source.source_id) + ".bin")
+        target.write_bytes(content)
+        try:
+            with Session(self.store.engine) as session, session.begin():
+                self.store._insert(session, source)
+                self.store._insert(session, candidate)
+                for event in created:
+                    self.store._insert(session, event)
+                self.records.save(job, session=session)
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
+        return StatementIntake(job=job, account_id=account_id, provider=provider, statement=statement,
+                               parties=parties, created_event_ids=tuple(e.event_id for e in created), matched=matched)
+
+    def _latest_by_reference(self, applicant_id: UUID, account_id: UUID) -> dict[str, list[CanonicalEvent]]:
+        stored = self.store.events(applicant_id)
+        superseded = {e.supersedes_event_id for e in stored if e.supersedes_event_id}
+        by_reference: dict[str, list[CanonicalEvent]] = {}
+        for event in stored:
+            if event.event_id not in superseded and event.account_id == account_id and event.transaction_reference:
+                by_reference.setdefault(event.transaction_reference, []).append(event)
+        return by_reference
+
+    def statement_proposals(self, applicant_id: UUID, intakes: list["StatementIntake"]) -> "StatementReconciliation":
+        """Corrections that matched statement rows support for their SMS events, simulated together.
+
+        A matched SMS gets the statement's exact time, a fee the statement proves, a stated refund direction, the
+        operator counterparty and the link to the recharge it returns (the row directly before it). Any
+        disagreement on amount, balance, minute, direction or fee is a disagreement and is never resolved here.
+        A correction whose balance would still not follow its neighbours is dropped, and the event stays in review.
+        """
+        stored = self.store.events(applicant_id)
+        superseded = {e.supersedes_event_id for e in stored if e.supersedes_event_id}
+        latest = [e for e in stored if e.event_id not in superseded]
+        by_id = {e.event_id: e for e in latest}
+        proposals: dict[UUID, StatementProposal] = {}
+        disagreements: list[str] = []
+        unresolved: list[str] = []
+        for result in intakes:
+            label = f"{result.statement.period_start}:"
+            by_reference = self._latest_by_reference(applicant_id, result.account_id)
+            rows = {row.index: row for row in result.statement.rows}
+            for index, event_ids in sorted(result.matched.items()):
+                row = rows[index]
+                for event_id in event_ids:
+                    event = by_id.get(event_id)
+                    if event is None or event.source_type != SourceType.MOBILE_MONEY_SMS:
+                        continue  # superseded since, or already a statement event: nothing to corroborate
+                    minute = row.timestamp.astimezone(event.event_timestamp.tzinfo).replace(second=0, microsecond=0)
+                    if (event.amount != row.amount or (event.balance is not None and event.balance != row.balance)
+                            or event.event_timestamp.replace(second=0, microsecond=0) != minute
+                            or event.direction not in {D.UNKNOWN, row.direction}
+                            or (event.fee is not None and row.fee is not None and event.fee != row.fee)):
+                        disagreements.append(f"{label}row_{index}_disagrees_with_matched_event")
+                        continue
+                    changes: dict[str, object] = {}
+                    if event.event_timestamp != row.timestamp:
+                        changes["event_timestamp"] = row.timestamp
+                    if event.fee is None and row.fee is not None:
+                        changes["fee"] = row.fee
+                    if event.direction == D.UNKNOWN:
+                        changes["direction"] = row.direction
+                    party = result.parties[index]
+                    if event.ownership == "unknown" and event.counterparty is None and party is not None:
+                        changes["counterparty"] = party
+                        changes["ownership"] = self.ownership(applicant_id, result.account_id, result.provider, party)
+                    if (event.transaction_type == T.REVERSAL and event.reversal_of_event_id is None
+                            and row.label == "Mobile Recharge Reversal"):
+                        before = rows.get(index - 1)
+                        originals = by_reference.get(before.transaction_reference or "", []) if before else []
+                        if (before is not None and before.label == "Mobile Recharge" and before.out == row.inflow
+                                and timedelta(0) <= row.timestamp - before.timestamp <= timedelta(seconds=60)
+                                and len(originals) == 1):
+                            changes["reversal_of_event_id"] = originals[0].event_id
+                        else:
+                            unresolved.append(f"{label}row_{index}_reversal_original_not_unique")
+                    if changes or event.validation_status != V.ACCEPTED:
+                        proposals[event_id] = StatementProposal(event_id=event_id, source_id=result.job.source_id,
+                                                                row_index=index, changes=changes)
+        while True:  # simulate every correction together; drop any whose balance would still break
+            simulated = {e.event_id: validate_event(e.model_copy(update=proposals[e.event_id].changes
+                         | {"review_reason": ()})) if e.event_id in proposals else e for e in latest}
+            events = list(simulated.values())
+            broken = [i for i in proposals if continuity_break(simulated[i], events)]
+            if not broken:
+                break
+            for event_id in broken:
+                proposal = proposals.pop(event_id)
+                unresolved.append(f"row_{proposal.row_index}_balance_still_breaks:{proposal.source_id}")
+        return StatementReconciliation(proposals=tuple(proposals.values()), disagreements=tuple(disagreements),
+                                       unresolved=tuple(unresolved))
+
+    def apply_statement_proposals(self, reconciliation: "StatementReconciliation",
+                                  reviewer_alias: str) -> list[CanonicalEvent]:
+        """An explicit reviewer action: append each proposed correction, citing the statement source and row."""
+        return [self.review(p.event_id, p.changes,
+                            f"bKash statement {p.source_id} row {p.row_index} (same TrxID) corroborates: "
+                            + (", ".join(sorted(p.changes)) or "balance continuity"), reviewer_alias)
+                for p in reconciliation.proposals]
 
     def document_intake(self, *, applicant_id: UUID, content: bytes, orientation: int = 0,
                         deskew_degrees: float | None = None, synthetic: bool = False) -> Job:
@@ -304,3 +494,39 @@ class ApplicationService:
                         calibrator=self.calibrator, explanation_provider=self.explanation_provider, previous_id=previous_id)
         self.records.save(result)
         return result
+
+    def what_if_assessment(self, applicant_id: UUID, t0: datetime, window_days: int) -> AssessmentSnapshot:
+        """A WHAT-IF assessment that is computed and returned but never saved, and never writes to the ledger.
+
+        It assumes two invented things the applicant's real evidence lacks: every day of the window is
+        attested complete, and WHAT_IF_BILLS monthly bills (Tk WHAT_IF_BILL_AMOUNT each, paid 2 days before
+        due) fall in the window. The real ledger is untouched; the result's limitations say what was invented.
+        A real event still in review keeps the score withheld, because an invention never resolves real evidence.
+        """
+        registrations = self.records.registrations(applicant_id)
+        account = registrations[-1].accounts[0].account_id if registrations and registrations[-1].accounts else None
+        days = frozenset(t0.date() - timedelta(days=i) for i in range(1, window_days + 1))
+        known = t0 - timedelta(microseconds=1)
+        dhaka = timezone(timedelta(hours=6))
+        marker = hashlib.sha256(f"what-if:{applicant_id}:{t0.isoformat()}".encode()).hexdigest()
+        bills = []
+        for month in range(WHAT_IF_BILLS):
+            due = t0.date() - timedelta(days=15 + 30 * month)
+            paid = due - timedelta(days=2)
+            bills.append(validate_event(CanonicalEvent(applicant_id=applicant_id, account_id=account,
+                source_id=uuid5(NAMESPACE_URL, f"{marker}:{month}"), source_type=SourceType.SYNTHETIC_FIXTURE,
+                event_timestamp=datetime.combine(paid, datetime.min.time(), dhaka).replace(hour=12),
+                ingestion_timestamp=known, created_at=known, transaction_type=T.PAYMENT, direction=D.OUTFLOW,
+                amount=WHAT_IF_BILL_AMOUNT, fee=Decimal("0.00"), provider="WHAT-IF-SYNTHETIC",
+                counterparty="WHAT-IF-UTILITY", ownership="external", due_date=due, payment_date=paid,
+                payment_record_complete=True, extractor_name="what-if-invented", extractor_version="1.0",
+                source_provenance=Provenance(source_hash=marker, template="what-if-v1"))))
+        coverage = Coverage(applicant_id=applicant_id, known_at=known, observed_days=days, obligation_complete_days=days,
+                            reasons=("WHAT-IF: every window day assumed complete; not attested",))
+        result = assess(self.store.events(applicant_id) + bills, applicant_id=applicant_id, t0=t0, coverage=coverage,
+                        window_days=window_days, model=self.model, calibrator=self.calibrator,
+                        explanation_provider=self.explanation_provider)
+        invented = (f"WHAT-IF, not saved and not this applicant's history: {WHAT_IF_BILLS} invented monthly bills of "
+                    f"Tk {WHAT_IF_BILL_AMOUNT} paid on time and every one of the {window_days} window days assumed "
+                    "complete. The score reflects these assumptions, not real evidence.")
+        return AssessmentSnapshot.model_validate(result.model_dump() | {"limitations": (invented,) + result.limitations})

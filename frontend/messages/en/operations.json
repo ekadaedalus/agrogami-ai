@@ -1,0 +1,88 @@
+{
+  "intro": "This page shows how the public demo is set up and what this server reports right now. Anything that has not run says so.",
+  "diagram": "How it is set up, and what is running now",
+  "visitor": "Your browser",
+  "tunnel": "Private tunnel",
+  "unknown": "Unknown",
+  "yes": "Yes",
+  "no": "No",
+  "ms": "{value} ms",
+  "needsCode": "An access code is needed to see the database, worker and test details.",
+  "noDetails": "The server did not send its details, so they are shown as unknown.",
+  "since": "Version {version}. API running since {started}. Last checked {checked}.",
+  "state": {
+    "working": "Working",
+    "down": "Not answering",
+    "checking": "Checking",
+    "unknown": "Unknown"
+  },
+  "cloudflare": {
+    "name": "Cloudflare",
+    "about": "Receives visitors and passes them to the server.",
+    "used": "Used for this visit",
+    "notUsed": "Not used for this visit"
+  },
+  "host": {
+    "name": "Server",
+    "azure": "Runs on a Microsoft Azure virtual machine.",
+    "notAzure": "This copy is not running on Azure. The planned server is an Azure virtual machine.",
+    "unknown": "The server has not said where it runs. The planned server is an Azure virtual machine.",
+    "container": "The API runs in a container.",
+    "noContainer": "This copy does not run in a container."
+  },
+  "web": {
+    "name": "Web app",
+    "about": "The pages you see.",
+    "working": "Working: it sent you this page"
+  },
+  "api": {
+    "name": "API",
+    "about": "Checks the evidence and does every calculation."
+  },
+  "worker": {
+    "name": "Worker",
+    "about": "Checks the API and the web app every minute.",
+    "running": "Running",
+    "late": "No check in the last 3 minutes",
+    "not_run": "Not run",
+    "last": "Last check: {time}"
+  },
+  "database": {
+    "name": "PostgreSQL database",
+    "about": "Stores the synthetic records. It cannot be reached from the internet.",
+    "other": "PostgreSQL not run: this copy uses {kind}"
+  },
+  "history": {
+    "title": "Checks in the last 24 hours",
+    "notRun": "Not run. The worker has not recorded any checks on this server.",
+    "part": "Part",
+    "latest": "Latest result",
+    "time": "Time",
+    "checks": "Checks",
+    "failed": "Failed"
+  },
+  "load": {
+    "title": "Load test",
+    "notRun": "Not run. No load test result is stored on this server.",
+    "unreadable": "A result file exists but cannot be read, so nothing is shown.",
+    "when": "When",
+    "visitors": "Visitors at once",
+    "requests": "Requests",
+    "errors": "Errors",
+    "rate": "Successful requests per second",
+    "p50": "Half finished within",
+    "p95": "95% finished within",
+    "p99": "99% finished within",
+    "database": "Database",
+    "azure": "On Azure",
+    "container": "In a container",
+    "path": "Address",
+    "sameMachine": "The test ran on the same machine as the server, so internet travel time is not included."
+  },
+  "limits": {
+    "title": "Limits",
+    "oneServer": "There is one server. If it stops, the site stops.",
+    "restart": "Each part is set to start again if it crashes. A part that hangs without crashing needs a manual restart.",
+    "synthetic": "Every borrower in the database is synthetic. The masked real records of one co-owner are a separate file that only the admin code opens."
+  }
+}

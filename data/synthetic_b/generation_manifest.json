@@ -1,0 +1,58 @@
+{
+  "generator_version": "synthetic-population-v1",
+  "seed": 20261206,
+  "n": 2000,
+  "history_days": 92,
+  "label_rule": {
+    "intercept": -3.5,
+    "weights": {
+      "instability": 1.2,
+      "low_margin": 1.0,
+      "indiscipline": 0.9,
+      "hidden_shock": 2.0,
+      "hidden_burden": 0.6
+    },
+    "label_noise": 0.05,
+    "unobserved_drivers": [
+      "hidden_shock",
+      "hidden_burden"
+    ]
+  },
+  "default_rate": 0.143,
+  "latent_default_rate": 0.11,
+  "mean_latent_default_probability": 0.109,
+  "labels_flipped_by_noise": 96,
+  "sms_messages": 362402,
+  "events_not_accepted": 0,
+  "bridge": {
+    "window_days": 90,
+    "features": [
+      "external_inflow_total",
+      "external_outflow_total",
+      "net_external_cash_flow",
+      "inflow_cv",
+      "payment_punctuality",
+      "median_payment_delay_days",
+      "active_day_share"
+    ],
+    "rows": 2000,
+    "excluded": 0
+  },
+  "splits": {
+    "train": {
+      "rows": 1200,
+      "defaults": 172,
+      "fingerprint": "c8e3719c2ff2880174cb644bcfc587cb00f8ecfc76e5498c5221fbbb550af91c"
+    },
+    "calibration": {
+      "rows": 400,
+      "defaults": 57,
+      "fingerprint": "8373ee5ecd62aa4698f9a1c333b22454e7791caf387ba813216b3f8182fbc886"
+    },
+    "test": {
+      "rows": 400,
+      "defaults": 57,
+      "fingerprint": "38597f3e8992785c937cf194aeb1c9f3153acec52dccacc7c5c5f55813366205"
+    }
+  }
+}

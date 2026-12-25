@@ -1,0 +1,59 @@
+{
+  "home": {
+    "title": "Try it: check one message",
+    "choose": "Choose a made-up message",
+    "example": { "matches": "Unchanged message", "changed": "Message with a changed amount" },
+    "check": "Check this message",
+    "result": {
+      "matches": "It matches the statement, so it counts as money in.",
+      "changed": "It does not match the statement, so it is not counted. A person checks it first."
+    }
+  },
+  "intro": "Five short stories. The applicants are made up. The results come from the working system.",
+  "cards": {
+    "scored": { "title": "Scored: Rahim", "about": "A furniture workshop. All transactions for 90 days are there, but not a full record of end-of-day balances. See the reasons, open any number and drag a loan amount." },
+    "withheld": { "title": "Score withheld", "about": "Only one SMS. See what is missing and what would fix it." },
+    "patterns": { "title": "Patterns to check: the tailoring shop", "about": "Some money goes round and comes back. See what to ask about before counting it." },
+    "altered": { "title": "Altered statement blocked: the tea stall", "about": "Two amounts were raised on the statement. The balances give it away." },
+    "real": { "title": "Real records", "about": "There are no real records in this demo. One co-owner's masked records open only with the admin code.", "open": "Go to real records" }
+  },
+  "allCards": "All cards",
+  "step": "step {step} of {total}",
+  "next": "Next",
+  "back": "Back",
+  "nextCard": "Next card: {title}",
+  "chooseRule": "Choose a pattern",
+  "notLow": "Until then there is no score. A missing score is not a low score.",
+  "score": {
+    "none": "This case has no score.",
+    "reasons": "What moved this score, from {days} days of records",
+    "effect": {
+      "lowers_risk": "Lowered the risk. {share}% of the total movement.",
+      "raises_risk": "Raised the risk. {share}% of the total movement.",
+      "none": "Did not move the score ({share}%)."
+    },
+    "note": "This shows what moved the model, not what causes someone to repay. The model learned from made-up borrowers only."
+  },
+  "steps": {
+    "scored": {
+      "reasons": { "title": "Rahim gets a score, with reasons", "text": "All three checks pass, so the model may score him." },
+      "sources": { "title": "Tap any number to see its source", "text": "Choose a number, then a record. You will see the SMS words beside the statement row." },
+      "loan": { "title": "Drag the loan amount", "text": "The server compares the instalment with his weakest month." }
+    },
+    "withheld": {
+      "record": { "title": "This is all we have", "text": "One SMS for Tk 100. Tap it to see the message." },
+      "missing": { "title": "What is missing", "text": "A score needs all three checks to pass. This case does not pass them." },
+      "fix": { "title": "What would fix it", "text": "The applicant gets a list of what to add, not a refusal." }
+    },
+    "patterns": {
+      "rules": { "title": "How much of this money is really income?", "text": "Four fixed rules look at every applicant in the same way. Tap a pattern to see its records." },
+      "edited": { "title": "One message has a different amount", "text": "The SMS says Tk 5,000. The statement says Tk 500 for the same transaction ID." },
+      "result": { "title": "No score until this is cleared up", "text": "One record needs a person to look at it, so the score waits." }
+    },
+    "altered": {
+      "row": { "title": "The balances do not add up", "text": "We raised two amounts on this made-up statement by Tk 10,000 each. The balance after each one gives it away." },
+      "message": { "title": "The SMS shows the first amount", "text": "The same transaction ID has a smaller amount in the SMS." },
+      "result": { "title": "The statement is not accepted", "text": "SMS are missing for 28 days. A statement with changed rows cannot fill that gap, so there is no score." }
+    }
+  }
+}

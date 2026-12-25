@@ -1,0 +1,16 @@
+{
+  "contact": "khairulhaq52@gmail.com",
+  "sources": {
+    "mraCount": { "name": "The Financial Express, 5 Dec 2026", "url": "https://thefinancialexpress.com.bd/trade/small-businesses-to-get-up-to-tk-50m-loans" },
+    "adb": { "name": "ADB project 51269-003, Oct 2022, paragraph 5", "url": "https://ewsdata.rightsindevelopment.org/files/documents/03/ADB-51269-003_O1KG3bM.pdf" },
+    "ifc": { "name": "IFC press release, 28 Nov 2023", "url": "https://ifc.org/en/pressroom/2023/ifc-and-bangladesh-bank-host-conference-to-ramp-up-sme-financing-in-the-country" },
+    "microsave": { "name": "MicroSave Consulting, 8 Dec 2025", "url": "https://www.microsave.net/2025/12/08/bangladeshs-bureau-reform-turns-repayment-history-into-portable-assets/" },
+    "cib": { "name": "Jamuna Bank schedule of charges", "url": "https://jamunabankbd.com/wp-content/uploads/assets/file/Lending_Transaction_Schedule_of_Charges.pdf" },
+    "azure": { "name": "Microsoft Azure retail price list", "url": "https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Virtual%20Machines%27%20and%20armRegionName%20eq%20%27koreacentral%27%20and%20armSkuName%20eq%20%27Standard_B2s_v2%27%20and%20priceType%20eq%20%27Consumption%27" },
+    "rate": { "name": "Bangladesh Bank, 17 Dec 2026", "url": "https://www.bb.org.bd/econdata/exchange_rate/exchange_rate_17_12_2026.pdf" },
+    "nano": { "name": "Prothom Alo English, 13 Jul 2026", "url": "https://en.prothomalo.com/corporate/w7y6i5p4eu" },
+    "nanoData": { "name": "The Business Standard, 13 Jun 2025", "url": "https://www.tbsnews.net/bangladesh/how-mobile-wallets-are-driving-rise-digital-nano-loans-1164151" },
+    "dana": { "name": "The Business Standard, 18 May 2021", "url": "https://www.tbsnews.net/feature/panorama/dana-fintech-pioneering-digital-credit-scoring-digital-loans-bangladesh-247174" },
+    "community": { "name": "The Financial Express, 24 Aug 2025", "url": "https://today.thefinancialexpress.com.bd/print/community-bank-partners-with-priyoshop-and-insights-genie-to-launch-ai-powered-credit-scoring-for-msmes-1755964188" }
+  }
+}

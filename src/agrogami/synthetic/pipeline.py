@@ -32,33 +32,38 @@ FEATURE_DEFINITIONS = {
 DATA_FILES = {"train": "risk_train.json", "calibration": "risk_calibration.json", "test": "risk_test.json"}
 
 
-def identity(seed: int, n: int) -> DatasetIdentity:
-    return DatasetIdentity(dataset_id=f"SYNTHETIC-agrogami-population-{P.GENERATOR_VERSION}-seed{seed}-n{n}",
+def identity(seed: int, n: int, profile: str = P.DEFAULT_PROFILE) -> DatasetIdentity:
+    # The default profile keeps its original id; any other profile is named in the dataset id.
+    tag = "" if profile == P.DEFAULT_PROFILE else f"-{profile}"
+    return DatasetIdentity(dataset_id=f"SYNTHETIC-agrogami-population-{P.GENERATOR_VERSION}{tag}-seed{seed}-n{n}",
         target_definition="SYNTHETIC default label from documented latent-trait rule with label noise (data/synthetic/DATA_CARD.md)",
         scope="synthetic", limitations=("SYNTHETIC borrowers and labels; not real repayment outcomes",
             "Label rule includes unobserved drivers and 5% label noise by design",
             "Features from synthetic SMS through the real intake/ledger/feature code"))
 
 
-def _process(task: tuple[int, int, datetime, int]) -> dict:
+def _process(task: tuple) -> dict:
     return P.process_borrower(*task)
 
 
-def generate(seed: int, n: int, t0: datetime, *, workers: int | None = None) -> list[dict]:
+def generate(seed: int, n: int, t0: datetime, *, workers: int | None = None,
+             profile: str = P.DEFAULT_PROFILE) -> list[dict]:
+    if profile not in P.PROFILES:
+        raise ValueError(f"unknown trait profile {profile!r}")
     workers = workers or max(1, (os.cpu_count() or 2) - 1)
-    tasks = [(seed, index, t0, MODEL_WINDOW) for index in range(n)]
+    tasks = [(seed, index, t0, MODEL_WINDOW, profile) for index in range(n)]
     if workers == 1:
         return [_process(task) for task in tasks]
     with ProcessPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(_process, tasks, chunksize=8))
 
 
-def write_population(records: list[dict], out: Path, *, seed: int, n: int) -> dict:
+def write_population(records: list[dict], out: Path, *, seed: int, n: int, profile: str = P.DEFAULT_PROFILE) -> dict:
     """Bridge 30-day snapshots into seeded stratified splits and write deterministic artefacts."""
     out.mkdir(parents=True, exist_ok=True)
     window = records[0]["model_window"]
     rows = [(r["sample_id"], FeatureSnapshot.model_validate_json(r["model_snapshot"]), r["label"]) for r in records]
-    bridged = snapshots_to_dataset(rows, identity=identity(seed, n), feature_names=MODEL_FEATURES, window_days=window)
+    bridged = snapshots_to_dataset(rows, identity=identity(seed, n, profile), feature_names=MODEL_FEATURES, window_days=window)
     train, calibration, test = stratified_split(bridged.dataset, seed=seed)
     for name, data in zip(DATA_FILES, (train, calibration, test)):
         (out / DATA_FILES[name]).write_text(data.model_dump_json(), encoding="utf-8")
@@ -90,6 +95,10 @@ def write_population(records: list[dict], out: Path, *, seed: int, n: int) -> di
                           "fingerprint": contract_fingerprint(d)}
                    for name, d in zip(DATA_FILES, (train, calibration, test))},
     }
+    if profile != P.DEFAULT_PROFILE:  # the default manifest stays byte-identical to earlier releases
+        manifest["profile"] = {"name": profile, "dataset_id": bridged.dataset.identity.dataset_id,
+                               "trait_parameters": P.PROFILES[profile],
+                               "default_trait_parameters": P.PROFILES[P.DEFAULT_PROFILE]}
     (out / "generation_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (out / "DATA_CARD.md").write_text(data_card(manifest, records), encoding="utf-8")
     return manifest
@@ -209,7 +218,7 @@ def metrics_table(report: dict) -> str:
 
 def data_card(manifest: dict, records: list[dict]) -> str:
     w, s = manifest["label_rule"]["weights"], manifest["splits"]
-    return f"""# SYNTHETIC borrower population — data card
+    return _profile_section(manifest) + f"""# SYNTHETIC borrower population — data card
 
 **Every record here is synthetic.** The borrowers, wallets, phone-like identifiers, TrxIDs and
 default labels are invented. The labels are produced by the rule below and say **nothing about
@@ -285,4 +294,31 @@ zero-filled. Splits are a seeded per-class shuffle (60/20/20). Latent traits are
 `risk_calibration.json`, `risk_test.json`, `bridge_exclusions.json`, `generation_manifest.json`,
 `metrics.json` ("synthetic recovery test"). Regenerate with
 `python -m scripts.build_demo` or `python -m scripts.generate_population --seed {manifest['seed']} --n {manifest['n']}`.
+"""
+
+
+def _profile_section(manifest: dict) -> str:
+    """Prepended to the data card for a non-default trait profile only (default card unchanged)."""
+    if "profile" not in manifest:
+        return ""
+    prof = manifest["profile"]
+    rows = "\n".join(f"| `{k}` | {prof['default_trait_parameters'][k]} | {v} |" for k, v in prof["trait_parameters"].items())
+    return f"""# Trait profile: `{prof['name']}` (SYNTHETIC population shift)
+
+Dataset id: `{prof['dataset_id']}`. This population uses the same generator, wallet simulator,
+labelling rule, weights, intercept and label noise as the default population. Only the trait
+distributions below differ (`agrogami.synthetic.population.PROFILES`):
+
+| Parameter | default | {prof['name']} |
+|---|---|---|
+{rows}
+
+Income is `clip(lognormal(log(income_median), income_sigma), 20000, 220000)`; stability is
+`Beta(stability_a, stability_b)`; discipline is `Beta(discipline_a, discipline_b)`; a hidden shock
+occurs with `hidden_shock_probability`. Resulting observed default rate: **{manifest['default_rate']:.2%}**
+(latent, before label noise: {manifest['latent_default_rate']:.2%}; mean latent default probability
+{manifest['mean_latent_default_probability']:.4f}).
+
+---
+
 """

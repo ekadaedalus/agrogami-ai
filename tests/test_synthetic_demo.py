@@ -19,7 +19,7 @@ from agrogami.datasets import DatasetIdentity, RiskDataset
 from agrogami.explainability.core import explain_tree
 from agrogami.risk.bridge import MODEL_FEATURES, snapshots_to_dataset, stratified_split
 from agrogami.risk.models import TreeHyperparameters, TreeRiskModel, ValidationScope
-from agrogami.schemas import (CanonicalEvent, FeatureSnapshot, FeatureValue, ReviewReason as R, Source,
+from agrogami.schemas import (Coverage, CanonicalEvent, FeatureSnapshot, FeatureValue, ReviewReason as R, Source,
                               TransactionDirection as D, TransactionType as T, ValidationStatus as V)
 from agrogami.storage import Store
 from agrogami.synthetic import population as P
@@ -372,3 +372,29 @@ def test_ui_demo_selector_shows_rahims_stored_profile_and_score(rahim, monkeypat
         assert not app.exception
         assert app.session_state["applicant"] == str(ABSTENTION_APPLICANT_ID)
         assert "assessment_id" not in app.session_state
+
+
+def test_what_if_scores_with_labelled_inventions_and_saves_nothing(rahim, monkeypatch):
+    service, built, t0 = rahim
+    events, history = len(service.store.events(RAHIM_APPLICANT_ID)), service.records.assessments(RAHIM_APPLICANT_ID)
+    result = service.what_if_assessment(RAHIM_APPLICANT_ID, t0, 90)
+    assert result.status.value == "ILLUSTRATIVE" and result.display_score is not None
+    assert result.limitations[0].startswith("WHAT-IF, not saved and not this applicant's history")
+    assert len(service.store.events(RAHIM_APPLICANT_ID)) == events
+    assert service.records.assessments(RAHIM_APPLICANT_ID) == history
+    # Through the API only a local, non-demo applicant gets it; Rahim and the abstention applicant never do.
+    local = uuid4()
+    service.assessment(applicant_id=local, t0=t0, coverage=Coverage(applicant_id=local, known_at=t0 - timedelta(seconds=1)),
+                       window_days=90)
+    local_path = f"/api/v1/applicants/{local}/what-if-assessment"
+    with TestClient(create_app(service, tokens={"review": Role.reviewer, "view": Role.viewer})) as client:
+        assert client.post(local_path, headers={"X-Agrogami-Token": "view"}).status_code == 403
+        response = client.post(local_path, headers={"X-Agrogami-Token": "review"})
+        assert response.status_code == 200 and response.json()["limitations"][0].startswith("WHAT-IF")
+        for demo in (RAHIM_APPLICANT_ID, ABSTENTION_APPLICANT_ID):
+            assert client.post(f"/api/v1/applicants/{demo}/what-if-assessment",
+                               headers={"X-Agrogami-Token": "review"}).status_code == 404
+    monkeypatch.setenv("AGROGAMI_LOCAL_DEMO_MODE", "false")
+    with TestClient(create_app(service, tokens={"review": Role.reviewer})) as client:
+        assert client.post(local_path, headers={"X-Agrogami-Token": "review"}).status_code == 404
+    assert service.records.assessments(RAHIM_APPLICANT_ID) == history

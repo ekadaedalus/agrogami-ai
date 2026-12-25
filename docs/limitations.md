@@ -1,25 +1,57 @@
 # Current limitations
 
-The deterministic foundation and second-pass backend/research interfaces exist. Included messages and events are invented synthetic fixtures. Provider names are illustrative; production SMS templates, authenticity, OCR accuracy, transaction ownership and complete statements are not verified.
+Last updated on 25 December 2026. The short version is in the README.
 
-Coverage is explicit caller attestation, not inferred truth. Numeric cash totals under partial evidence are observed totals with reasons; unobserved cash flow remains unknown. Balance ratios use a conservative single-account daily-closing contract. Multi-account aggregation, partial reversals, cross-currency conversion, separate fee refund conventions and provider-specific parsers are outside v1. Review rules use exact scoped references; reference-less proximity causes review, not fuzzy auto-acceptance.
+## Evidence we do not have
 
-Persistence uses relational identity/lineage plus JSON text payloads. Application writes are immutable; database administrators are not prevented from changing data. SQLite integration and PostgreSQL DDL compilation are tested; a live PostgreSQL server, schema migrations, concurrent production operation, encryption and backup recovery are not validated. Add migrations before modifying deployed schema. Default private paths are ignored; custom paths require equivalent source-control exclusion.
+- **Real records from one person only.** One co-owner agreed to show their own bKash records. They show that the readers work on that person's messages and statement. They say nothing about other people. We have also collected records from a few more people, but have not used them, because this person has the most transactions. None of these people runs a small business.
+- **No real repayments.** The score has never been compared with loans that were or were not repaid.
+- **No lender.** No lender has used Agrogami, and nobody has tested the price.
+- **No outside review.** No lawyer has read the terms and privacy pages. No outside expert has checked the security.
+- **No public dataset results.** There are readers for five public datasets, but we have not downloaded or tested any of them.
+- **No proof of fairness.** The fairness check has run only on invented group labels.
 
-Python 3.14.8 was used for this test run. Python 3.11+ is declared; a multi-version CI matrix remains future work. Dependency ranges are declared rather than a hash-locked production environment. No external credentials, real datasets, annotations or model checkpoints were provided or requested for this scope.
+## The model
 
-Implemented interfaces/utilities include local TrOCR/LayoutLMv3/DeBERTa loading, numerical risk/calibration, TreeSHAP and offline Fairlearn support. Their trained financial checkpoints and real-data validation remain absent. Streamlit, authorized read-only Prism, project /docs and Docker artifacts are implemented. Docker build/runtime is unverified.
+- It learned from 2,000 made-up borrowers. We wrote the rule that decides who defaults, so the model can only rediscover our own rule.
+- Over five splits its mean AUC is 0.70. Logistic regression does about as well.
+- The 300–850 number is our own scale. It is not FICO and not a credit bureau score.
+- The reasons show what moved the model. They do not prove a cause.
+- A scope label says what a model was trained on. It does not prove that the model is valid.
 
-SMS regex templates accept only synthetic provider-like English forms; they are not production integrations. Raster preprocessing supports explicit orientation and small-angle projection deskew; it does not prove legibility. Nontrivial EXIF requires normalized export; PDF/multipage rasterization and accurate word segmentation remain outside current adapters. TrOCR/LayoutLMv3 retain uncertain candidates and line-level regions; recognition confidence is deliberately uncalibrated. No Bangla handwriting accuracy claim exists.
+## Reading records
 
-The API is synchronous and uses local demo token roles; local demo mode allows tokenless viewer access; deployment mode requires credentials and applicant grants; there is no rate limiting. Unknown evidence/calibration yields null scores, not substitutes. Source objects are private files plus transactional database metadata; crash recovery, retention and production encryption are not implemented. Assessment metadata and evidence are immutable through repository methods, not cryptographically authenticated or protected from database administrators.
+- SMS readers accept known wording only. A new or changed message goes to review.
+- The bKash readers were tried on one person's records. The Nagad-like templates are invented. The M-PESA wording follows examples published by developers and was never compared with real messages.
+- SMS alone can miss payments. In the one real case, 35 of 42 outgoing payments had no SMS.
+- The code can add statement rows to a ledger, but no web page or API route does it. The "Add evidence" page checks a file and forgets it.
+- Photos are checked for size and readability only. No trained model for receipts, notebooks or Bangla handwriting is included.
+- Agrogami does not check that a message or statement is genuine. It checks that the numbers agree.
 
-Automatic post-correction review assessment append follows the atomic core ledger correction in a separate transaction. A crash/storage outage between these commits requires explicit snapshot recovery; a durable cross-store recovery worker is not implemented. Fresh coverage is unknown and scores are withheld. Direct Store.correct is ledger-only; use the application review service for complete research workflow behavior.
+## Measures
 
-Model/calibration split checks use caller-supplied stable sample IDs and temporal metadata; they do not independently verify authenticity or applicant-level separation. Artifact scope labels do not certify research validity. Generic public CSV adapters require caller-specified numeric encoding/target mapping; no Berka joins or financial-target reconstruction are fabricated. Offline fairness uses explicit group membership and conditional decided/labeled class rates; no future parity or production guarantees. Numerical package verification and optional transformer wheel-resolution evidence are recorded separately; checkpoint execution/training is externally blocked.
+- Full coverage is stated by a person. The system does not work it out from the records.
+- Totals from incomplete records are totals of what was seen. They are not a guess at the rest.
+- Balance measures need one daily closing balance for one account. Several accounts are not added together.
+- Partial reversals and currency conversion are not supported.
+- The limits in the pattern rules and in loan monitoring were chosen by hand and are not proven.
 
-## Local completion boundaries
+## Access and privacy
 
-All ten Streamlit pages, authorized candidate review, project docs and read-only Prism protocol are implemented and locally tested. API/UI/Prism processes were actually launched and checked with temporary synthetic storage. UI uses explicit reviewer JSON changes/corroborated full candidate contracts rather than an automatic evidence-certification system. Scenario templates are synthetic; unsupported real formats remain review. The Bangla localization covers interface text only; SMS parsing, reason/status codes and technical evidence remain English.
+- There are no personal accounts, passwords or two-step login. There is one admin code today.
+- Borrowers cannot sign in by themselves. Sharing works for made-up applicants only.
+- Wrong codes, chat questions and trial sign-ups are limited. Other requests are not.
+- Agrogami does not encrypt stored files or the database itself.
+- There is no button or schedule for deleting records.
+- There is no finished way to collect consent from real people.
+- A question in the officer chat goes to Google. On the free tier, Google may keep it and people may read it.
 
-Dockerfile/compose/ignore/healthchecks are prepared but Docker is not installed here, so config/build/run verification remains a human action. Containers are not production-ready financial infrastructure. No representative risk/fairness/calibration/latency evidence, model checkpoint, consented annotation dataset or live provider integration exists.
+## Running it
+
+- The public site is a demo on one server. There is no uptime promise.
+- Backup and recovery have not been tested.
+- There are no schema migrations. Plan them before changing a database that is in use.
+- A correction and its fresh assessment are two separate saves. A crash between them needs repair by hand.
+- The load test was short, with 10 visitors at once. It does not show how the site behaves with many more.
+- Local development was tested on Windows with Python 3.14.8 only.
+- The Telegram bot has never run on the real Telegram.

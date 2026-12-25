@@ -1,0 +1,135 @@
+{
+  "report": {
+    "verdict": {
+      "yes": "The numbers add up",
+      "no": "The numbers do not add up",
+      "unknown": "Cannot be confirmed"
+    },
+    "about": {
+      "yes": "Each balance that could be compared follows from the one before it. This does not prove that the evidence is genuine.",
+      "no": "A record may be missing or a number may have changed. This is something to ask about, not proof that anyone did wrong.",
+      "unknown": "Some facts are missing or unclear, so the numbers could not be fully checked. Unknown is not the same as wrong."
+    },
+    "found": "What was found",
+    "nothing": "No transactions were found.",
+    "problems": "What does not add up or could not be read",
+    "problem": {
+      "balance_break": "{item}: the balance does not follow from the record before it.",
+      "total_in_mismatch": "The rows do not add up to the printed total of money in.",
+      "total_out_mismatch": "The rows do not add up to the printed total of money out.",
+      "row_unreadable": "A row could not be read.",
+      "page_unreadable": "The table on one page could not be read.",
+      "period_missing": "The statement period was not found.",
+      "totals_missing": "The printed totals were not found.",
+      "repeated_reference": "One transaction ID appears more than once.",
+      "not_a_statement": "This does not look like a statement from the bKash app.",
+      "row_unclear": "Some rows are unclear. They are marked below."
+    },
+    "unclear": {
+      "fee_not_stated": "The fee is not stated",
+      "direction_unknown": "It is not clear which payment this reverses, so it is not counted",
+      "time_unreadable": "The date or time could not be read",
+      "repeated": "Same message twice, counted once",
+      "same_reference": "Shares its transaction ID with another message",
+      "type_unknown": "Unknown type of transaction",
+      "amount_unclear": "It is not clear whether money came in or went out",
+      "reference_missing": "No transaction ID",
+      "outside_period": "Outside the statement period",
+      "out_of_order": "Not in date order"
+    },
+    "message": "Message {number}",
+    "row": "Row {number}",
+    "notRead": {
+      "unknown_wording": "Not read: this wording is not one we know",
+      "no_transaction": "Not read: this is a code, not a transaction"
+    },
+    "addsUp": "Follows from the one before",
+    "breaks": "Does not follow from the one before",
+    "notCompared": "Nothing to compare with",
+    "fee": "Fee {amount}",
+    "balance": "Balance after {amount}",
+    "unknown": "unknown",
+    "in": "Money in",
+    "out": "Money out",
+    "outWithFees": "Money out, with fees",
+    "printed": "Printed: {amount}",
+    "notCounted": "Not counted: {count}",
+    "notIncome": "Money in is not the same as income. It can include cash-in and your own transfers.",
+    "period": "Statement period: {start} to {end}",
+    "more": "Show more ({count})"
+  },
+  "evidence": {
+    "intro": "Check a bKash statement or SMS. You see what was found, what is unclear and whether the numbers add up.",
+    "privacy": "The file or text is read in memory and then forgotten. It is not saved, not written to a log and not added to anyone's record.",
+    "checking": "Checking…",
+    "pdf": {
+      "title": "Statement from the bKash app",
+      "label": "PDF file",
+      "limits": "PDF only, up to 5 MB and 40 pages. Use the file exactly as the bKash app made it.",
+      "try": "Or try a made-up statement",
+      "matches": "One that adds up",
+      "changed": "One with a changed amount",
+      "download": "Download the made-up PDF"
+    },
+    "sms": {
+      "title": "bKash SMS",
+      "label": "Paste one or more SMS",
+      "limits": "One SMS per line, up to 50. Do not paste a PIN or a sign-in code.",
+      "check": "Check the SMS",
+      "try": "Or fill in a made-up example"
+    },
+    "error": {
+      "size": "The file is too large. The limit is 5 MB and 40 pages.",
+      "type": "This is not a PDF file.",
+      "locked": "This PDF has a password. Save a copy without the password, then try again.",
+      "unreadable": "This PDF could not be read. It may be damaged. Download the statement again.",
+      "text": "The text is too long. Paste up to 50 SMS at a time.",
+      "signedOut": "Your access code no longer works. Sign out, then sign in again.",
+      "offline": "That did not work. Try again."
+    }
+  },
+  "sample": {
+    "matches": "Adds up",
+    "changed": "Changed balance",
+    "unclear": "Something unclear",
+    "two_currencies": "Two currencies"
+  },
+  "country": {
+    "intro": "The same checks, on M-PESA messages from Kenya. All messages here are made up.",
+    "currency": "Kenyan shillings (KES) and taka (BDT) are kept apart. Nothing is converted or added together.",
+    "limits": "Four kinds of message can be read: money received, sent, paid and withdrawn. The wording follows examples that developers have published. We have not tested it on a real person's messages, and we have no partner in Kenya.",
+    "choose": "Choose a made-up example",
+    "messages": "The messages",
+    "loading": "Loading…",
+    "offline": "The examples could not be loaded. Try again."
+  },
+  "signup": {
+    "intro": "Get a trial key and read made-up applicants from your own system. The key lasts 14 days and allows 100 reads a day.",
+    "name": "Name of your organisation",
+    "nameHelp": "We keep this name and show it as an unverified trial. We do not ask for an email address or phone number, and we do not store your internet address.",
+    "confirm": "I understand that the trial has made-up applicants only and is not for lending decisions.",
+    "submit": "Get a trial key",
+    "making": "Making the key…",
+    "ready": "Your trial key is ready",
+    "once": "Copy the key now. It is shown only once, and we cannot show it again.",
+    "key": "Trial key",
+    "copy": "Copy the key",
+    "copied": "Copied",
+    "copyFailed": "The key could not be copied. Select it and copy it yourself.",
+    "ends": "Works until {date}",
+    "try": "Try the key",
+    "tryNote": "This reads the summary of one made-up applicant and uses one of today's reads.",
+    "tryButton": "Read a made-up applicant",
+    "result": "The key works. Reads left today: {left}",
+    "none": "The key works, but there are no made-up applicants on this server yet.",
+    "use": "Use it from your system",
+    "useNote": "Send the key in the X-Agrogami-Token header. The first address lists the applicants. The second reads one part of one applicant: summary, transactions, assessment or reasons.",
+    "error": {
+      "name": "Check the name. It needs 2 to 80 characters and at least one letter.",
+      "limit": "The sign-up limit for today has been reached. Try again tomorrow.",
+      "reads": "Today's reads are used up. They start again at midnight in Dhaka.",
+      "key": "The key was not accepted.",
+      "offline": "That did not work. Try again."
+    }
+  }
+}

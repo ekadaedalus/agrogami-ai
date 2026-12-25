@@ -1,0 +1,12 @@
+# Tunnel settings for the server. Copy to private_data/cloudflared/config.yml and replace <TUNNEL-ID> twice.
+# It is the same tunnel the PC used, so the DNS record does not change.
+tunnel: <TUNNEL-ID>
+credentials-file: /etc/cloudflared/<TUNNEL-ID>.json
+
+ingress:
+  - hostname: agrogami.jmmn.tech
+    path: ^/(api|docs|health|ready)(/.*)?$
+    service: http://api:8000
+  - hostname: agrogami.jmmn.tech
+    service: http://web:3000
+  - service: http_status:404

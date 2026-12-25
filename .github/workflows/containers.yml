@@ -1,0 +1,99 @@
+name: containers
+
+# Runs what the development PC cannot: the storage tests on PostgreSQL, and the whole Docker Compose stack with a
+# small synthetic applicant. It uses no secrets and never touches the public site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: containers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints-tested.txt
+      - name: Install (wheels only)
+        run: |
+          python -m pip install --only-binary=:all: -c constraints-tested.txt -e ".[test,postgres,trees,mcp,product]"
+      - name: Storage tests on SQLite and PostgreSQL
+        env:
+          AGROGAMI_TEST_POSTGRES_URL: postgresql://postgres:synthetic-ci-only@127.0.0.1:5432/postgres
+        run: |
+          python -m pytest -q -rs tests/product/operations | tee result.txt
+          exit_code=${PIPESTATUS[0]}
+          if grep -q "not run on PostgreSQL" result.txt; then echo "PostgreSQL tests were skipped"; exit 1; fi
+          exit $exit_code
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Synthetic settings
+        run: |
+          printf '%s\n' 'POSTGRES_PASSWORD=syntheticci' 'AGROGAMI_DEMO_TOKENS={"synthetic-ci":"viewer"}' \
+            'AGROGAMI_APPLICANT_GRANTS={"synthetic-ci":["fcba6da1-0b92-4a08-a776-664830b25a37"]}' > .env
+      - run: docker compose build
+      - name: Build a small synthetic demo folder (no risk model)
+        run: |
+          mkdir -p private_data
+          docker run --rm --user root -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/private_data:/app/private_data" \
+            agrogami-app:latest python -m scripts.prepare_demo
+          sudo chown -R "$USER" private_data
+          mv private_data/synthetic_demo/* private_data/demo
+          mv private_data/demo/scenario.db private_data/demo/agrogami-demo.db
+          chmod -R a+rX private_data
+      - run: docker compose up -d
+      - name: The stack answers, uses PostgreSQL and publishes only two local ports
+        run: |
+          curl -fsS http://127.0.0.1:8000/ready
+          curl -fsS http://127.0.0.1:3000/system -o /dev/null
+          curl -fsS http://127.0.0.1:3000/ready
+          curl -fsS -H 'X-Agrogami-Token: synthetic-ci' http://127.0.0.1:8000/api/v1/operations/status | tee status.json
+          jq -e '.database.kind == "postgresql" and .host.in_container' status.json
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/operations/status)" = 401
+          docker ps --format '{{.Names}} {{.Ports}}' | tee ports.txt
+          ! grep -q '0\.0\.0\.0:\|\[::\]:' ports.txt
+      - name: Each service comes back after it stops
+        run: |
+          for service in api web worker postgres; do
+            before=$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -q $service)")
+            docker compose exec -T -u root $service sh -c 'kill -INT 1' || true
+            for attempt in $(seq 60); do
+              state=$(docker inspect -f '{{.RestartCount}} {{.State.Health.Status}}' "$(docker compose ps -aq $service)")
+              [ "${state% *}" -gt "$before" ] && [ "${state#* }" = healthy ] && break
+              sleep 3
+            done
+            echo "$service: $before restarts before, now $state"
+            [ "${state% *}" -gt "$before" ] && [ "${state#* }" = healthy ]
+          done
+          curl -fsS http://127.0.0.1:8000/ready
+      - name: Load test inside the stack
+        run: docker compose exec -T api python deploy/load_test.py --seconds 10
+      - name: Logs, if something failed
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 80

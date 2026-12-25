@@ -1,0 +1,21 @@
+{
+  "vm_usd_per_hour": "0.104",
+  "taka_per_usd": "124.70",
+  "hosting_per_month": "9467.22",
+  "price": "100.00",
+  "volumes": [
+    {
+      "assessments": 250,
+      "hosting_each": "37.87"
+    },
+    {
+      "assessments": 1000,
+      "hosting_each": "9.47"
+    },
+    {
+      "assessments": 5000,
+      "hosting_each": "1.89"
+    }
+  ],
+  "one_assessment_each": "360000000.00"
+}

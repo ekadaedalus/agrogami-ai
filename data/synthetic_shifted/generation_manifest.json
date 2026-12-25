@@ -1,0 +1,80 @@
+{
+  "generator_version": "synthetic-population-v1",
+  "seed": 20261207,
+  "n": 2000,
+  "history_days": 92,
+  "label_rule": {
+    "intercept": -3.5,
+    "weights": {
+      "instability": 1.2,
+      "low_margin": 1.0,
+      "indiscipline": 0.9,
+      "hidden_shock": 2.0,
+      "hidden_burden": 0.6
+    },
+    "label_noise": 0.05,
+    "unobserved_drivers": [
+      "hidden_shock",
+      "hidden_burden"
+    ]
+  },
+  "default_rate": 0.2755,
+  "latent_default_rate": 0.2475,
+  "mean_latent_default_probability": 0.2396,
+  "labels_flipped_by_noise": 104,
+  "sms_messages": 347252,
+  "events_not_accepted": 0,
+  "bridge": {
+    "window_days": 90,
+    "features": [
+      "external_inflow_total",
+      "external_outflow_total",
+      "net_external_cash_flow",
+      "inflow_cv",
+      "payment_punctuality",
+      "median_payment_delay_days",
+      "active_day_share"
+    ],
+    "rows": 2000,
+    "excluded": 0
+  },
+  "splits": {
+    "train": {
+      "rows": 1200,
+      "defaults": 331,
+      "fingerprint": "6f4c4f7eebd035d0db4a5db5d7af99dea3689d47d5c358b8866bc8465ddf7e3b"
+    },
+    "calibration": {
+      "rows": 400,
+      "defaults": 110,
+      "fingerprint": "deb488138b32a213374f86f579d9ec7268dcded7ad5c907a9bc352e4a4e4ec84"
+    },
+    "test": {
+      "rows": 400,
+      "defaults": 110,
+      "fingerprint": "932dca3c79e4930644ba7beb5828bc17e6eba8dfa7595a99be09688991bd09b2"
+    }
+  },
+  "profile": {
+    "name": "stressed",
+    "dataset_id": "SYNTHETIC-agrogami-population-synthetic-population-v1-stressed-seed20261207-n2000",
+    "trait_parameters": {
+      "income_median": 45000,
+      "income_sigma": 0.65,
+      "stability_a": 5,
+      "stability_b": 4,
+      "discipline_a": 7,
+      "discipline_b": 1.6,
+      "hidden_shock_probability": 0.18
+    },
+    "default_trait_parameters": {
+      "income_median": 65000,
+      "income_sigma": 0.45,
+      "stability_a": 6,
+      "stability_b": 3,
+      "discipline_a": 8,
+      "discipline_b": 1.5,
+      "hidden_shock_probability": 0.1
+    }
+  }
+}

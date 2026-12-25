@@ -1,15 +1,16 @@
 """Agrogami Prism: four read-only tools over the existing application service."""
 import json
 import logging
-from contextlib import asynccontextmanager
 from uuid import UUID
 from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 from agrogami.application import ApplicationService, EvaluationRun
 from agrogami.assessment import AssessmentSnapshot
 from agrogami.config import Settings
-from agrogami.authorization import Principal, authenticate, can_access_applicant
+from agrogami.authorization import Principal, authenticate, authenticate_lender, can_access_applicant
+from agrogami.lending.sharing import AccessDenied, Section, Sharing, log_staff_read
 from agrogami.schemas import ValidationStatus
 from agrogami.storage import Store
 
@@ -22,6 +23,9 @@ class SafeSDKLog(logging.Filter):
         record.exc_text = None
         record.stack_info = None
         return True
+
+# What the borrower must have shared before a lender may use each tool. Fairness is never shared.
+SECTIONS = {"ledger": Section.transactions, "snapshot": Section.assessment, "explanation": Section.reasons}
 
 class Gateway:
     def __init__(self, service: ApplicationService):
@@ -66,21 +70,38 @@ class Gateway:
         return {"run_id": str(record.run_id), "scope": record.scope.value, "dataset_id": record.dataset_id,
                 "fairness": record.fairness.model_dump(mode="json"), "limitations": record.limitations}
 
-def credential_principal(headers, settings: Settings) -> Principal | None:
+def credential_principal(headers, settings: Settings, store: Store) -> Principal | None:
     authorization = headers.get("authorization", "")
     if not authorization.startswith("Bearer "):
         return None
-    return authenticate(authorization[7:], settings, prism=True)
+    supplied = authorization[7:]
+    return authenticate(supplied, settings, prism=True) or authenticate_lender(supplied, store)
+
+def authorize_read(principal: Principal, operation: str, applicant_id: UUID, store: Store) -> None:
+    """Every applicant read is logged before data is returned, whoever asks."""
+    section, sharing = SECTIONS[operation], Sharing(store.engine)
+    if principal.lender_id is not None:
+        if principal.desk and not principal.allows_applicant(applicant_id):
+            raise ValueError("Applicant access denied")
+        actor = principal.desk.role.value if principal.desk else "lender_key"
+        try:
+            sharing.authorize(applicant_id, principal.lender_id, (section,), actor=actor, channel="prism")
+        except AccessDenied:
+            raise ValueError("Applicant access denied") from None
+        return
+    if not can_access_applicant(principal, applicant_id, store):
+        raise ValueError("Applicant access denied")
+    log_staff_read(store.engine, applicant_id, section, channel="prism")
 
 class AuthorizedApp:
     """Pure ASGI boundary; authentication precedes MCP protocol parsing."""
-    def __init__(self, app, settings: Settings):
-        self.app, self.settings = app, settings
+    def __init__(self, app, authenticated):
+        self.app, self.authenticated = app, authenticated
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
             from starlette.datastructures import Headers
-            if credential_principal(Headers(scope=scope), self.settings) is None:
+            if not await run_in_threadpool(self.authenticated, Headers(scope=scope)):
                 await JSONResponse({"detail": "Prism credential required"}, status_code=401)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
@@ -91,28 +112,20 @@ def create_prism(service: ApplicationService | None = None, settings: Settings |
         raise ValueError("Prism disabled; explicitly enable local MCP")
     if not settings.mcp_auth_token and not settings.demo_tokens:
         raise ValueError("Prism requires configured credentials")
-    owned = service is None
-    @asynccontextmanager
-    async def lifespan(server):
-        nonlocal service
-        if owned:
-            service = ApplicationService(Store(settings.database_url), settings.private_data_dir)
-        try:
-            yield {}
-        finally:
-            if owned:
-                service.store.engine.dispose()
+    # Opened before the first request, because the credential check needs the database to look up lender keys. FastMCP's
+    # own lifespan starts later, once per request.
+    service = service or ApplicationService(Store(settings.database_url), settings.private_data_dir)
 
     server = FastMCP("Agrogami Prism", instructions="Read-only research inspection. No lending decisions.",
         host=settings.mcp_host, port=settings.mcp_port, stateless_http=True, json_response=True,
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
             allowed_hosts=["127.0.0.1:*", "localhost:*"], allowed_origins=["http://127.0.0.1:*", "http://localhost:*"]),
-        log_level="ERROR", lifespan=lifespan)
+        log_level="ERROR")
 
     def read(operation, identifier, ctx: Context):
         try:
             request = ctx.request_context.request
-            principal = credential_principal(request.headers, settings) if request is not None else None
+            principal = credential_principal(request.headers, settings, service.store) if request is not None else None
             if principal is None:
                 raise ValueError("Prism credential required")
             if operation == "fairness":
@@ -125,8 +138,7 @@ def create_prism(service: ApplicationService | None = None, settings: Settings |
                     if record is None:
                         raise ValueError("Record not found")
                     applicant_id = record.applicant_id
-                if not can_access_applicant(principal, applicant_id, service.store):
-                    raise ValueError("Applicant access denied")
+                authorize_read(principal, operation, applicant_id, service.store)
             return getattr(Gateway(service), operation)(identifier)
         except ValueError:
             raise ValueError("Requested research record unavailable") from None
@@ -158,7 +170,8 @@ def create_prism(service: ApplicationService | None = None, settings: Settings |
         if name.startswith("mcp.") and isinstance(logger, logging.Logger):
             if not any(isinstance(f, SafeSDKLog) for f in logger.filters):
                 logger.addFilter(SafeSDKLog())
-    return server, AuthorizedApp(application, settings)
+    return server, AuthorizedApp(application,
+        lambda headers: credential_principal(headers, settings, service.store) is not None)
 
 def main() -> None:
     import uvicorn

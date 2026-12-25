@@ -1,94 +1,91 @@
 # Architecture
 
-![Agrogami AI evidence-to-assessment architecture](architecture-diagram.svg)
+![Agrogami AI: from message to decision, the live system, and consent](architecture-diagram.svg)
 
-Solid boxes run in the current release. Dashed boxes are built but not active or not yet run (perception adapters, offline fairness audit). Numbered badges give the pipeline order; steps 5–9 read right to left. The amber diamond is the evidence gate: when evidence is incomplete or unreviewed, the assessment is withheld with a null score and the model is not run. The dark pill is the loan officer, a person rather than a software component. External MCP clients query Prism; Prism never calls them. The light dashed note marks development-time CloudCamp guidance, which is outside the runtime.
+The picture shows three things: how a message becomes a score or a withheld score, how the live system is connected, and how consent works. The README has the same three diagrams.
 
-## Second-pass backend extension
+## Parts of the live system
 
-The existing deterministic contracts, persistence implementation, reconciliation rules and feature engine are unchanged. The new application layer calls them; routes contain no duplicated financial arithmetic. `config.py` gained only new environment fields and validation for explicitly configured artifacts/demo authorization.
+| Part | What it does | Who can reach it |
+|---|---|---|
+| Web app (`frontend/`, Next.js, port 3000) | Bangla-first pages. The page for each feature calls the API. It does no financial arithmetic of its own. | Visitors, through Cloudflare |
+| API (`src/agrogami/api/`, FastAPI, port 8000) | Checks access codes, reads and writes records, scores, sharing, officer chat | Visitors, through Cloudflare: `/api`, `/docs`, `/health` and `/ready` |
+| Prism (`src/agrogami/mcp/`, port 8001) | Four read-only MCP tools over the same records | On the server, only the API. The tunnel has no route to it. |
+| PostgreSQL | Holds the ledger, assessments, consents and logs | The Python services only. It has no port on the server. |
+| Worker (`deploy/worker.py`) | Checks the API and the web app each minute and saves the result | Nobody. It has no port. |
+| Gemini | Answers questions in the officer chat | The API calls it for made-up applicants only, and only when a key is set |
 
-Current flow: unstructured evidence → candidate extraction → validation/reconciliation/human review → canonical event ledger → deterministic features → scoped risk → separate holdout calibration → project score and explanation → offline fairness/policy metadata → immutable assessment snapshot. Raw OCR/model candidates never enter a model feature vector. No generative LLM performs numerical calculations or lending decisions.
+Docker Compose runs these parts on an Azure server. A Cloudflare tunnel connects the web app and the API to the internet. Both have a port on 127.0.0.1 only. The Telegram bot is in Compose too, but it is off by default. On a development computer the same code runs without Docker, on SQLite. The steps are in `docs/deployment.md` and `docs/local-demo.md`.
 
-New modules:
+An older Streamlit interface (`src/agrogami/ui/`, port 8501) is still in the repository and is tested. Compose does not start it.
 
-| Module | Responsibility |
+## From a message to a score
+
+1. **Read.** `extraction/sms.py` and `extraction/bkash.py` match wallet messages against fixed templates and keep the exact character span of each field. `extraction/bkash_statement.py` reads bKash statement PDFs, and `extraction/mpesa.py` reads four kinds of M-PESA message. A message that fits no template goes to review.
+2. **Check.** `validation/rules.py` handles duplicates, reversals, transfers between a person's own accounts, unpaid credit sales and running balances. Unclear records go to a person.
+3. **Store.** `storage.py` keeps sources, original candidates and accepted events. The application only adds rows. A correction is a new version with a reviewer alias and a reason.
+4. **Measure.** `features/engine.py` works out 30, 60 and 90-day measures from accepted records that were available before the scoring time.
+5. **Score or withhold.** `assessment.py` gives a score only when the evidence is complete enough and reviewed. Otherwise the status is `NEEDS_REVIEW` or `INSUFFICIENT_EVIDENCE` and the score is empty. The demo model is LightGBM with sigmoid calibration, over a 90-day window.
+6. **Explain.** `explainability/core.py` gives TreeSHAP contributions and controlled reasons with links to the records.
+7. **A person decides.** No part of the system approves, refuses or pays out a loan.
+
+No generative model reads the messages or works out money, features, scores or fairness numbers. Raw text and unreviewed candidates never enter the model.
+
+## Officer tools
+
+`workbench/` explains stored results and never changes a score:
+
+- **Number sources:** from a total to its records and the words in the SMS.
+- **Checks:** coverage, consistency and arithmetic, each with what would fix it.
+- **Affordability:** compares an instalment with the weakest of three 30-day periods.
+- **Patterns:** four fixed rules for circular transfers, own money, a sudden deposit and a broken balance chain.
+
+`borrower/` has the borrower home, loan monitoring, seasonal income and money from abroad. `demo/` serves four fixed made-up applicants without a code. `channels/` has the statement and SMS check, the second-country examples, lender trials and the Telegram bot.
+
+## Sharing and consent
+
+`lending/sharing.py` stores consents. A borrower picks a lender, the parts to show (summary, transactions, assessment, reasons) and 1 to 90 days. Each lender request is checked and written to the access log before any data is returned. Refused requests are logged too. When the borrower stops sharing, the next request is refused. If the log row cannot be written, the read fails.
+
+A lender key is stored only as a SHA-256 hash. A passport is a summary signed with Ed25519. It has an end date, can be cancelled and is checked with a QR code.
+
+Sharing works for made-up applicants only. Borrowers do not have their own sign-in yet, so the page opens with an access code.
+
+## Officer chat
+
+The chat reads one made-up applicant's records through Prism, using the officer's own access code. It sends typed values and the question to Gemini, then checks each citation and number in the answer. If there is no usable answer, it shows the matching records and says so. Questions with long numbers or email addresses are refused. The limits are 5 questions a minute for each visitor and 10 AI calls a minute in total.
+
+## Storage
+
+- Money is stored as decimal text, so no database rounds it. Times are stored with a time zone, and UTC is the reference.
+- The core tables are `sources`, `candidate_extractions`, `canonical_events`, `event_corrections`, `feature_snapshots`, `assessments` and `protected_audit_attributes`. `backend_records` is a separate insert-only journal for jobs, reviews and full assessment snapshots. Sharing has its own journal.
+- Protected details are in a separate table. The feature engine cannot read them.
+- Source files are kept under UUID names. No API answer contains their path.
+- The demo runs on SQLite on a computer and on PostgreSQL 18 on the server. The storage tests run on both when `AGROGAMI_TEST_POSTGRES_URL` is set.
+- `create_all` makes new tables. There are no schema migrations.
+
+A correction and the fresh unscored assessment that follows it are saved in two separate transactions. If the server stops between them, the assessment must be made again by hand. Always correct through `ApplicationService.review`. `Store.correct` changes the ledger only.
+
+A database administrator can still change rows. The ledger is not tamper-proof, and a hash proves only that a file is unchanged, not that it is genuine.
+
+## Access
+
+- On the public server `AGROGAMI_LOCAL_DEMO_MODE` is `false`. Every request for applicant data needs an access code, except the four demo applicants and what a trial key can read.
+- Roles are viewer, reviewer and admin. Only reviewers and admins can change or score a record. A code that is not admin also needs a list of allowed applicants.
+- After 10 wrong codes from one address, the API refuses more codes from it for up to 15 minutes.
+- The real records page opens with the admin code only. It reads one masked file and never touches the database.
+
+This is not a full identity system. See `docs/limitations.md`.
+
+## Other modules
+
+| Module | What it does |
 |---|---|
-| extraction/sms.py | Exact invented provider templates, original spans, unsupported review |
-| extraction/bio.py, local_models.py, training.py | BIO contracts/constrained decoding, local DeBERTa loading, explicit train/evaluation scaffold |
-| extraction/documents.py | Raster legibility/orientation/deskew/resize/contrast, coordinate transforms, local TrOCR/LayoutLMv3 candidate adapters |
-| datasets.py | Dataset identities, explicit local adapters, research outcome/censoring and point-in-time matrix contracts |
-| risk/models.py | Scoped regularized logistic baseline, LightGBM primary, XGBoost challenger, JSON/native persistence |
-| calibration/core.py | Disjoint holdout sigmoid/isotonic fitting, metrics/reliability data, pure project display mapping |
-| explainability/core.py | Raw-margin TreeSHAP/additivity and evidence-controlled reason catalog |
-| fairness/metrics.py | Offline explicit-group counts/rates/Wilson intervals and ThresholdOptimizer research wrapper |
-| assessment.py | Evidence/scope-gated assessment values and complete immutable metadata |
-| application.py | Intake/review/assessment services; separate insert-only backend journal |
-| api/app.py | Versioned FastAPI transport, safe errors and demo token roles |
-
-`BackendBase` has separate metadata from the seven existing core tables. Its `backend_records` table journals jobs, candidate-acceptance audits, evaluation runs and full assessment snapshots. Full snapshots embed their feature snapshot and model/calibration/explanation/policy lineage. Previous full snapshots never update. Application/API corrections automatically append an unscored NEEDS_REVIEW snapshot, linked to the latest prior assessment when present. Fresh coverage is explicitly unknown; earlier scores/coverage are not carried forward. The foundation's assessment skeleton remains valid and unmodified.
-
-Source bytes are stored privately under UUID object names; source metadata/API responses contain no storage path. Source/candidate/event/job inserts commit together; filesystem objects are removed after database failure. Filesystem plus database is not a distributed atomic store and crash recovery/retention remain operational work. Candidate originals survive human acceptance; immutable candidate-review audits accompany new canonical events. Event corrections still use the original Store.correct transaction.
-
-The original Store.correct atomically persists the event version/correction audit. The application then appends its fresh review assessment in a separate journal transaction. Process/storage failure between those commits needs explicit snapshot recovery; no cross-store atomicity or worker retry is claimed. Direct low-level Store.correct remains ledger-only; API/application workflow must use ApplicationService.review. Assessment history is discoverable at GET /api/v1/applicants/{applicant_id}/assessments.
-
-Intake is synchronous. Job GET retrieves the persisted terminal/review/blocker outcome; no background worker, retries or queue system is claimed. Document processing is raster-only; PDF rasterization is not implemented. Local TrOCR recognition returns line candidates. Optional layout extraction uses explicitly coarse line boxes; it does not invent word-level coordinates. Both require review and normalization before canonical acceptance.
-
-API docs `/api/docs`, schema `/api/openapi.json`, project `/docs`. All routes call ApplicationService/core services. Demo tokens map to viewer/reviewer/admin; role headers are not trusted. Reviewer/admin protect corrections, candidate acceptance, assessment creation and fairness group reports. There is no production identity system, tenant/applicant authorization, rate limit, encryption or deployment guarantee. Default tokenless access is viewer on a localhost research server.
-
-Default model state is UNTRAINED/unconfigured and never predicts. Risk artifacts retain their dataset identity, target, feature definitions, training IDs and validation scope. Calibration preserves distinct sample identities and model UUID/version; evaluator rejects overlap with training/calibration. Private feature selection is explicit and protected columns are excluded. Public models cannot score borrower assessments; synthetic outputs are ILLUSTRATIVE; READY means a complete research computation with a declared real-linked artifact, not validated underwriting.
-
-TreeSHAP uses a declared background and raw binary margin/log-odds target, checked against native model output. Calibrated probability and project score are different nonlinear targets, so those contributions are not relabeled as calibrated-score explanations. Fairness metrics are aggregate offline evaluations; protected membership is never inferred or mixed into applicant baseline features. Group results use a separate restricted API capability.
-
-Local model training/loading is optional and never downloads checkpoints/datasets. Actual real-model experiments remain blocked by artifacts/annotations. Environment and package evidence is recorded in dependency-compatibility.md and dependency-compatibility.json; only Python 3.14.8 is exercised.
-
-## Preserved first-pass architecture
-
-The existing directory skeleton was empty. This document and AGENTS.md define the initial architecture. No downstream architecture is inferred from empty package names.
-
-```mermaid
-flowchart LR
-  Intake[Source intake and SHA-256] --> Sources[(Sources)]
-  Candidates[Candidate fields and provenance] --> Ledger[(Immutable relational ledger)]
-  Sources --> Ledger
-  Rules[Validation and reconciliation] --> Ledger
-  Ledger --> Review[Append correction and lineage]
-  Review --> Ledger
-  Ledger --> AsOf[Available versions before t0]
-  Coverage[Explicit coverage attestation] --> Features[30 / 60 / 90 day engine]
-  AsOf --> Features
-  Features --> Snapshots[(Feature snapshots)]
-  Audit[(Separate protected audit attributes)]
-```
-
-Modules:
-
-| Module | Responsibility |
-|---|---|
-| config.py | Central environment and safe demo/model flags |
-| schemas/contracts.py | Pydantic v2 canonical/candidate/provenance/review/coverage contracts |
-| events/intake.py | UUID intake, hash, metadata and allowlisted structured logging |
-| validation/rules.py | Candidate review, canonical validation, scoped deduplication/link reconciliation and balance equation |
-| storage.py | SQLAlchemy relational envelopes, transactions, correction lineage/history |
-| fixtures.py | Stable synthetic IDs, dates, sources, candidates and scenarios |
-| features/engine.py | As-of selection, coverage, descriptive features and deterministic snapshot IDs |
-
-SQLAlchemy tables: sources, candidate_extractions, canonical_events, event_corrections, feature_snapshots, assessments, protected_audit_attributes. Indexed applicant/source keys and correction lineage are relational; payloads are validated JSON text. Money is stored as decimal strings to avoid SQLite float coercion. This is an intentional v1 envelope design; analytics SQL should not assume each financial field is a relational column. Foreign keys and unique predecessor constraints prevent orphan sources and branched corrections. SQLite foreign keys are enabled. Database parameters are hidden in SQLAlchemy exceptions; SQL echo is disabled.
-
-Repository methods insert only. Correction and correction-audit records commit atomically. Source identity/hash/locations cannot be corrected in place; incorrect provenance requires new intake. Candidates remain separate. Database administrators can still alter rows: this is not a tamper-proof ledger or authenticated audit service. Pydantic freezing prevents attribute reassignment; nested dictionaries are not deeply immutable in memory. Persisted copies preserve the original JSON.
-
-Feature selection requires event_time, ingestion_time and created_at strictly before t0. Latest available versions supersede earlier versions; corrections after t0 cannot change historical snapshots. Reconciliation sees prior available events outside the feature window to resolve links; cash totals include only events in [t0-window,t0). Coverage itself must be available before t0. Snapshot IDs are UUID5 hashes of deterministic output, not authenticity attestations.
-
-UTC is the canonical timeline and observation-day basis. Non-midnight scoring produces partial endpoints; v1 cannot certify full coverage for that window and will conservatively null complete-history ratios. Baseline feature APIs accept events and coverage only; they cannot consume protected audit attributes.
-
-Local default is SQLite. `postgresql://...` normalizes to `postgresql+psycopg://...`; install `.[postgres]` for its driver. PostgreSQL DDL compilation is tested; live PostgreSQL, concurrency under load, migrations, encryption, authorization and operational deployment are not verified. `create_all` initializes new databases; do not use it as a production migration system.
-
-## Local product surfaces
-
-Streamlit ui/app.py uses one APIClient in ui/api_client.py, with no financial arithmetic. Candidate GET is reviewer-only, document intake preserves explicit synthetic scope, and unknown values are rendered unavailable. Ten pages expose Overview, Applicant Evidence, Evidence Review, Event Ledger, Financial Profile, Assessment, Explanation, Fairness & Evaluation, Audit Trail and Documentation. Product copy leads with Agrogami AI and its traceable-underwriting tagline; the Demo environment notice remains secondary. Developer settings holds connection/credential/applicant inputs. Readable evidence and withheld-assessment summaries preserve original JSON, UUIDs, codes, spans, hashes and version links in Technical evidence. Financial Profile cards summarize existing values above unchanged three-window tables. API routes still call application/domain services. GET /ready checks database connectivity and reports optional artifact presence, not inferred model accuracy.
-
-api/project_docs.py renders allowlisted repository documentation at /docs; query parameters cannot select files. Swagger/OpenAPI remain /api/docs and /api/openapi.json. Docs include local-demo.md and mcp.md alongside canonical contracts.
-
-Prism is a separate official FastMCP Streamable HTTP server, sharing the configured database. Four read-only tools use Gateway/ApplicationService/Store for accepted ledger and stored snapshots/explanations/aggregate fairness. Bearer credentials are checked before parsing; existing demo roles restrict fairness. Local host/DNS-rebinding protection is explicit, including container binding. No raw source bytes, account IDs/counterparties or training sample IDs are included in Prism payloads. No write tools or model computations are registered.
-
-Docker artifacts publish local ports only and use nonroot Python 3.14 containers with a shared private SQLite volume. Docker build/run is unverified on this host. Separate service correction/journal transactions, production auth/isolation/migrations/retention and real-data/model blockers remain unchanged.
+| `config.py` | Settings from the environment, with safe defaults |
+| `schemas/contracts.py` | Typed records, candidates, sources and coverage |
+| `application.py` | Intake, review and assessment. All other parts go through it. |
+| `risk/`, `calibration/` | Logistic regression, LightGBM and XGBoost with their stated scope, and calibration on separate rows |
+| `fairness/`, `evaluation/` | Offline group measures and the saved evaluation report, on made-up data |
+| `datasets.py` | Readers for five public datasets. None has been tested with real files. |
+| `extraction/documents.py`, `local_models.py`, `training.py` | Image checks and adapters for TrOCR, LayoutLMv3 and DeBERTa. No trained model is included. |
+| `synthetic/`, `fixtures.py` | Made-up borrowers and test records |
+| `trust/` | Counts and the masked view of consented real records |

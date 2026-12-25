@@ -59,11 +59,25 @@ def rng_for(seed: int, index: int, stream: int) -> np.random.Generator:
     return np.random.default_rng(np.random.SeedSequence([seed, index, stream]))
 
 
-def draw_traits(rng: np.random.Generator) -> Traits:
-    return Traits(monthly_income=float(np.clip(rng.lognormal(np.log(65000), 0.45), 20000, 220000)),
-                  stability=float(rng.beta(6, 3)), margin=float(np.clip(rng.normal(0.12, 0.09), -0.2, 0.4)),
-                  discipline=float(rng.beta(8, 1.5)), activity=float(rng.uniform(0.8, 2.4)),
-                  second_wallet=bool(rng.random() < 0.35), hidden_shock=bool(rng.random() < 0.10),
+# Trait-distribution profiles. "default" is the original population; "stressed" changes ONLY these
+# distributions (lower, more dispersed income; lower stability; slightly weaker bill discipline; more
+# hidden shocks). The label rule, its weights, intercept and noise are identical for every profile.
+PROFILES: dict[str, dict[str, float]] = {
+    "default": {"income_median": 65000, "income_sigma": 0.45, "stability_a": 6, "stability_b": 3,
+                "discipline_a": 8, "discipline_b": 1.5, "hidden_shock_probability": 0.10},
+    "stressed": {"income_median": 45000, "income_sigma": 0.65, "stability_a": 5, "stability_b": 4,
+                 "discipline_a": 7, "discipline_b": 1.6, "hidden_shock_probability": 0.18},
+}
+DEFAULT_PROFILE = "default"
+
+
+def draw_traits(rng: np.random.Generator, profile: str = DEFAULT_PROFILE) -> Traits:
+    q = PROFILES[profile]
+    return Traits(monthly_income=float(np.clip(rng.lognormal(np.log(q["income_median"]), q["income_sigma"]), 20000, 220000)),
+                  stability=float(rng.beta(q["stability_a"], q["stability_b"])),
+                  margin=float(np.clip(rng.normal(0.12, 0.09), -0.2, 0.4)),
+                  discipline=float(rng.beta(q["discipline_a"], q["discipline_b"])), activity=float(rng.uniform(0.8, 2.4)),
+                  second_wallet=bool(rng.random() < 0.35), hidden_shock=bool(rng.random() < q["hidden_shock_probability"]),
                   hidden_burden=float(rng.normal(0, 1)))
 
 
@@ -180,9 +194,10 @@ def borrower_messages(rng: np.random.Generator, t: Traits, t0: datetime, index: 
     return sorted(messages, key=lambda m: (m.when, m.trx))
 
 
-def process_borrower(seed: int, index: int, t0: datetime, model_window: int = 90) -> dict:
+def process_borrower(seed: int, index: int, t0: datetime, model_window: int = 90,
+                     profile: str = DEFAULT_PROFILE) -> dict:
     """Generate one borrower and run it through intake, ledger corrections and features."""
-    traits = draw_traits(rng_for(seed, index, 0))
+    traits = draw_traits(rng_for(seed, index, 0), profile)
     label, latent, flipped = draw_label(rng_for(seed, index, 1), traits)
     messages = borrower_messages(rng_for(seed, index, 2), traits, t0, index)
     applicant = applicant_id(seed, index)

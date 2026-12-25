@@ -4,8 +4,7 @@ Scope: visible interface text only. Internal identifiers (page names, scenario k
 names), reason/status codes, UUIDs, hashes, model/version strings, API JSON and SMS sample text stay
 exactly as they are. Numbers keep Western digits in both languages.
 
-The Bangla strings were drafted with Claude Code and reviewed by a native speaker on the team
-(2026-11-19).
+The Bangla strings were reviewed by a native speaker on the team (2026-11-19).
 """
 from __future__ import annotations
 
@@ -132,6 +131,9 @@ _EN: dict[str, str] = {
                                 "calibration."),
     "assess.reference": "Assessment {identifier}",
     "assess.run": "Assess available evidence",
+    "whatif.toggle": "What-if: fill the gaps with invented evidence",
+    "whatif.help": "Adds 3 invented monthly bills paid on time and treats every window day as complete, only for this view. Nothing is saved. Switch off to see the real assessment.",
+    "whatif.banner": "**WHAT-IF, not real.** This score uses invented bills and assumed-complete days that are not in this applicant's history. Nothing was saved; switch off to return to the real assessment.",
     "assess.load": "Load assessment",
     "assess.uuid": "Assessment UUID",
     # Financial profile
@@ -181,6 +183,9 @@ _EN: dict[str, str] = {
     "review.alias": "Demo reviewer alias",
     "review.append": "Append reviewed version",
     "review.appended": "Reviewed version appended. Original evidence is preserved.",
+    "review.no_changes": "Nothing to append: enter at least one field that differs from this event.",
+    "review.reason_required": "Enter the reason for this correction.",
+    "review.changes_invalid": "Changes must be a JSON object, for example {\"ownership\": \"external\"}.",
     "review.candidate_only_caption": ("Candidate-only extraction can be accepted by supplying a full corroborated "
                                       "canonical contract."),
     "review.candidate_json": "Candidate-only canonical event JSON",
@@ -240,6 +245,7 @@ _EN: dict[str, str] = {
     "source.KHATA_IMAGE": "Informal ledger image",
     "source.UTILITY_DOCUMENT": "Utility document",
     "source.MOBILE_MONEY_SMS": "Mobile-money SMS",
+    "source.MOBILE_MONEY_STATEMENT": "Mobile-money statement",
     "source.PUBLIC_BENCHMARK": "Public benchmark record",
     "source.SYNTHETIC_FIXTURE": "Synthetic fixture",
     "provider.SYNTHETIC-bKash-like": "Synthetic bKash-like SMS",
@@ -339,7 +345,7 @@ _BN: dict[str, str] = {
     "sidebar.demo_credential": "ডেমো ক্রেডেনশিয়াল (টোকেন)",
     "sidebar.applicant_uuid": "আবেদনকারীর UUID",
     "applicant.Custom applicant UUID": "নিজস্ব আবেদনকারী UUID",
-    "applicant.Rahim — synthetic furniture workshop (scored)": "রহিম — সিন্থেটিক আসবাবপত্রের কারখানা (স্কোর আছে)",
+    "applicant.Rahim — synthetic furniture workshop (scored)": "রহিম — আসবাবপত্রের কারখানা (কৃত্রিম, স্কোর আছে)",
     "applicant.Abstention demo — insufficient evidence": "স্কোর স্থগিত — প্রমাণ অপর্যাপ্ত (ডেমো)",
     # Pages and helpers
     "page.Overview": "সারসংক্ষেপ",
@@ -362,7 +368,7 @@ _BN: dict[str, str] = {
     "helper.Audit Trail": "মূল প্রমাণ, যাচাই করা সংস্করণ ও মূল্যায়নের ইতিহাস ধাপে ধাপে দেখুন।",
     "helper.Documentation": "প্রকল্পের কাজের ধারা, প্রমাণের কাঠামো ও API রেফারেন্স দেখুন।",
     # Banner and Overview
-    "demo.notice": ("**ডেমো পরিবেশ** · এখানে শুধু সিন্থেটিক (কৃত্রিম) রেকর্ড ব্যবহার করা হয়েছে। দৃষ্টান্তমূলক "
+    "demo.notice": ("**ডেমো পরিবেশ** · এখানে শুধু কৃত্রিম রেকর্ড ব্যবহার করা হয়েছে। উদাহরণমূলক "
                     "মূল্যায়ন কোনো ঋণ-সিদ্ধান্ত নয়, কোনো ব্যক্তির ঋণযোগ্যতার যাচাই করা প্রমাণও নয়।"),
     "overview.subtitle": "প্রচলিত ঋণ-ব্যবস্থা যেসব আর্থিক রেকর্ড উপেক্ষা করে, সেগুলো থেকে যাচাইযোগ্য ঋণ-মূল্যায়ন",
     "overview.caption": ("মোবাইল মানির SMS, খাতার হিসাব, রসিদ ও বিলকে যাচাইযোগ্য আর্থিক প্রমাণে রূপান্তর করুন — "
@@ -414,7 +420,7 @@ _BN: dict[str, str] = {
     "ledger.reversal": "রিভার্সাল",
     "ledger.own_transfer": "নিজের অ্যাকাউন্টে স্থানান্তর (বাদ)",
     "ledger.accepted": "গৃহীত",
-    "ledger.synthetic_wallet": "সিন্থেটিক {name}",
+    "ledger.synthetic_wallet": "কৃত্রিম {name}",
     "ledger.count": "সংরক্ষিত ইভেন্ট সংস্করণ: {count}টি; যাচাইয়ের অবস্থা দেখা যাচ্ছে।",
     "ledger.edge_only": "শুধু ব্যতিক্রমী লেনদেন দেখান",
     "ledger.caption": ("শুধু সর্বশেষ সংস্করণ। ডুপ্লিকেট একবারই গণনা হয়, রিভার্সাল সংশ্লিষ্ট পেমেন্ট বাতিল করে, "
@@ -427,11 +433,11 @@ _BN: dict[str, str] = {
     "assess.no_score_pending": "প্রমাণ যাচাই ও মডেলের শর্ত পূরণ না হওয়া পর্যন্ত ক্রেডিট-ঝুঁকি স্কোর পাওয়া যাবে না।",
     "assess.system_state": "সিস্টেমের অবস্থা: {status}",
     "assess.why_withheld": "কেন মূল্যায়ন স্থগিত রাখা হয়েছে",
-    "assess.reason_liquidity_invalid": "প্রাপ্ত ব্যালান্সের প্রমাণ দিয়ে তারল্যের সঠিক পরিমাপ করা যায় না",
-    "assess.reason_balance_missing": "ব্যালান্সের সম্পূর্ণ ইতিহাস পাওয়া যায়নি",
+    "assess.reason_liquidity_invalid": "প্রাপ্ত ব্যালেন্সের প্রমাণ দিয়ে তারল্যের সঠিক পরিমাপ করা যায় না",
+    "assess.reason_balance_missing": "ব্যালেন্সের সম্পূর্ণ ইতিহাস পাওয়া যায়নি",
     "assess.reason_obligation_missing": "বিল ও কিস্তি পরিশোধের সম্পূর্ণ ইতিহাস পাওয়া যায়নি",
     "assess.reason_no_outcomes": "প্রতিনিধিত্বমূলক নমুনার বাস্তব ঋণগ্রহীতাদের পরিশোধের ফলাফল এখনো পাওয়া যায়নি",
-    "assess.score_label": "দৃষ্টান্তমূলক প্রকল্প স্কোর",
+    "assess.score_label": "উদাহরণমূলক স্কোর",
     "assess.probability": ("মডেল করা প্রতিকূল লেবেলের ক্যালিব্রেটেড সম্ভাবনা: {calibrated} "
                            "(মডেলের কাঁচা আউটপুট {raw})।"),
     "assess.artifact_scope": "মডেল আর্টিফ্যাক্টের পরিসর: {scope}",
@@ -440,6 +446,9 @@ _BN: dict[str, str] = {
                                 "রূপান্তর করলেই ক্যালিব্রেশন হয় না।"),
     "assess.reference": "মূল্যায়ন {identifier}",
     "assess.run": "প্রাপ্ত প্রমাণ মূল্যায়ন করুন",
+    "whatif.toggle": "কী-যদি: ফাঁকগুলো কৃত্রিম প্রমাণ দিয়ে পূরণ করুন",
+    "whatif.help": "শুধু এই দৃশ্যের জন্য সময়মতো পরিশোধিত 3টি কৃত্রিম মাসিক বিল যোগ করে এবং সময়সীমার প্রতিটি দিন সম্পূর্ণ ধরে নেয়। কিছুই সংরক্ষিত হয় না। আসল মূল্যায়ন দেখতে বন্ধ করুন।",
+    "whatif.banner": "**কী-যদি, আসল নয়।** এই স্কোর এমন কৃত্রিম বিল ও ধরে-নেওয়া সম্পূর্ণ দিন ব্যবহার করে যা এই আবেদনকারীর ইতিহাসে নেই। কিছুই সংরক্ষিত হয়নি; আসল মূল্যায়নে ফিরতে বন্ধ করুন।",
     "assess.load": "মূল্যায়ন খুলুন",
     "assess.uuid": "মূল্যায়নের UUID",
     # Financial profile
@@ -447,7 +456,7 @@ _BN: dict[str, str] = {
     "profile.verified_inflow": "যাচাই করা জমা (ইনফ্লো)",
     "profile.evidence_coverage": "প্রমাণের কভারেজ",
     "profile.payment_history": "পরিশোধের ইতিহাস",
-    "profile.balance_history": "ব্যালান্সের ইতিহাস",
+    "profile.balance_history": "ব্যালেন্সের ইতিহাস",
     "profile.detailed": "বিস্তারিত ঋণ-মূল্যায়ন প্রমাণ",
     "profile.tab_days": "{days} দিন",
     "profile.col_measure": "মূল্যায়নের মাপকাঠি",
@@ -458,14 +467,14 @@ _BN: dict[str, str] = {
     "profile.stored_as_of": "{time} পর্যন্ত সংরক্ষিত ফিচার স্ন্যাপশট, গণনার সময় ঘোষিত কভারেজসহ।",
     # Applicant evidence
     "intake.scope": "প্রমাণের ধরন",
-    "intake.scenario": "সিন্থেটিক উদাহরণ",
+    "intake.scenario": "কৃত্রিম উদাহরণ",
     "intake.sms": "SMS প্রমাণ",
-    "intake.sms_english_note": ("SMS পার্সার শুধু ইংরেজি সিন্থেটিক টেমপ্লেট বোঝে, তাই নমুনা SMS ইংরেজিতেই রাখা "
+    "intake.sms_english_note": ("SMS পার্সার শুধু ইংরেজি কৃত্রিম টেমপ্লেট বোঝে, তাই নমুনা SMS ইংরেজিতেই রাখা "
                                 "হয়েছে।"),
     "intake.provider": "প্রোভাইডার/টেমপ্লেট",
     "intake.account": "অ্যাকাউন্ট UUID (ঐচ্ছিক)",
     "intake.submit_sms": "SMS জমা দিন",
-    "intake.marker_required": "সিন্থেটিক প্রমাণে SYNTHETIC চিহ্নটি অবশ্যই রাখতে হবে।",
+    "intake.marker_required": "কৃত্রিম প্রমাণে SYNTHETIC চিহ্নটি অবশ্যই রাখতে হবে।",
     "intake.marker_scope": "SYNTHETIC চিহ্নযুক্ত প্রমাণের জন্য SYNTHETIC ধরন বেছে নিতে হবে।",
     "intake.image_caption": ("ছবি আপলোড করলে উৎসের পরিচয় সংরক্ষিত থাকে; কনফিগার করা চেকপয়েন্ট ছাড়া কোনো OCR "
                              "ফলাফলের দাবি করা হয় না।"),
@@ -489,6 +498,9 @@ _BN: dict[str, str] = {
     "review.alias": "ডেমো রিভিউয়ারের ছদ্মনাম",
     "review.append": "যাচাই করা সংস্করণ যোগ করুন",
     "review.appended": "যাচাই করা সংস্করণ যোগ হয়েছে। মূল প্রমাণ সংরক্ষিত আছে।",
+    "review.no_changes": "যোগ করার কিছু নেই: এই লেনদেন থেকে আলাদা অন্তত একটি ঘর লিখুন।",
+    "review.reason_required": "এই সংশোধনের কারণ লিখুন।",
+    "review.changes_invalid": "পরিবর্তন একটি JSON অবজেক্ট হতে হবে, যেমন {\"ownership\": \"external\"}।",
     "review.candidate_only_caption": ("শুধু যাচাই-অপেক্ষমাণ অবস্থায় থাকা তথ্য গ্রহণ করতে মূল লেজারের পূর্ণাঙ্গ ও "
                                       "নিশ্চিত করা ইভেন্ট দিতে হবে।"),
     "review.candidate_json": "যাচাই-অপেক্ষমাণ তথ্যের জন্য মূল লেজারের ইভেন্ট (JSON)",
@@ -543,14 +555,15 @@ _BN: dict[str, str] = {
     "fmt.needs_review": "যাচাই প্রয়োজন",
     "fmt.observed": "পর্যবেক্ষিত",
     "fmt.available": "পাওয়া যায়",
-    "fmt.synthetic_source": "সিন্থেটিক {label}",
+    "fmt.synthetic_source": "কৃত্রিম {label}",
     "source.KHATA_IMAGE": "খাতার ছবি",
     "source.UTILITY_DOCUMENT": "ইউটিলিটি বিল/নথি",
     "source.MOBILE_MONEY_SMS": "মোবাইল মানি SMS",
+    "source.MOBILE_MONEY_STATEMENT": "মোবাইল মানি স্টেটমেন্ট",
     "source.PUBLIC_BENCHMARK": "পাবলিক বেঞ্চমার্ক রেকর্ড",
-    "source.SYNTHETIC_FIXTURE": "সিন্থেটিক নমুনা",
-    "provider.SYNTHETIC-bKash-like": "সিন্থেটিক bKash-ধাঁচের SMS",
-    "provider.SYNTHETIC-Nagad-like": "সিন্থেটিক Nagad-ধাঁচের SMS",
+    "source.SYNTHETIC_FIXTURE": "কৃত্রিম নমুনা",
+    "provider.SYNTHETIC-bKash-like": "কৃত্রিম bKash-ধাঁচের SMS",
+    "provider.SYNTHETIC-Nagad-like": "কৃত্রিম Nagad-ধাঁচের SMS",
     # Humanized codes
     "label.external_inflow_total": "বাইরের উৎস থেকে মোট জমা",
     "label.external_outflow_total": "বাইরে মোট পরিশোধ",
@@ -564,7 +577,7 @@ _BN: dict[str, str] = {
     "label.REVIEW_REQUIRED": "যাচাই আবশ্যক",
     "label.FEATURES_READY": "আর্থিক প্রমাণ প্রস্তুত",
     "label.READY": "মূল্যায়নের গণনা সম্পন্ন",
-    "label.ILLUSTRATIVE": "দৃষ্টান্তমূলক মূল্যায়ন",
+    "label.ILLUSTRATIVE": "উদাহরণমূলক মূল্যায়ন",
     "label.COMPLETED": "সম্পন্ন",
     "label.BLOCKED_MODEL_ARTIFACT": "প্রয়োজনীয় মডেল আর্টিফ্যাক্ট পাওয়া যায়নি",
     "label.MISSING_EVIDENCE": "সমর্থনকারী প্রমাণ নেই",
@@ -576,7 +589,7 @@ _BN: dict[str, str] = {
     "label.CURRENCY_MISMATCH": "মুদ্রা মিলছে না",
     "label.IMPLAUSIBLE_AMOUNT": "পরিমাণটি যাচাই করতে হবে",
     "label.AMBIGUOUS_MATCH": "মিলে যেতে পারে এমন লেনদেন যাচাই করতে হবে",
-    "label.BALANCE_INCONSISTENCY": "ব্যালান্সের হিসাব মিলছে না",
+    "label.BALANCE_INCONSISTENCY": "ব্যালেন্সের হিসাব মিলছে না",
     "label.INVALID_LINK": "সংযুক্ত লেনদেন যাচাই করা যায়নি",
     "label.RECEIPT": "টাকা গ্রহণ",
     "label.SEND_MONEY": "সেন্ড মানি",
@@ -589,18 +602,18 @@ _BN: dict[str, str] = {
     "label.RECEIVABLE": "পাওনা",
     "label.PAYABLE": "দেনা",
     "label.SETTLEMENT": "নিষ্পত্তি",
-    "label.BALANCE_SNAPSHOT": "ব্যালান্সের তথ্য",
+    "label.BALANCE_SNAPSHOT": "ব্যালেন্সের তথ্য",
     "label.OTHER": "অন্যান্য",
     "label.INFLOW": "জমা (ইনফ্লো)",
     "label.OUTFLOW": "পরিশোধ (আউটফ্লো)",
     "label.NEUTRAL": "নগদ প্রবাহের কোনো দিক নেই",
     "label.UNKNOWN": "অজানা",
     "label.UNTRAINED": "প্রশিক্ষণহীন",
-    "label.SYNTHETIC_DEMO": "সিন্থেটিক প্রদর্শনী",
+    "label.SYNTHETIC_DEMO": "কৃত্রিম প্রদর্শনী",
     "label.PUBLIC_DATASET_BENCHMARK": "পাবলিক ডেটাসেট বেঞ্চমার্ক",
     "label.REAL_LINKED_OUTCOME_EXPERIMENT": "বাস্তব ঋণগ্রহীতাদের পরিশোধের ফলাফলসহ পরীক্ষা",
     "label.LATE_VERIFIED_BILLS": "যাচাই করা বিল নির্ধারিত তারিখের পরে পরিশোধ হয়েছে",
-    "label.LOWER_TAIL_LIQUIDITY": "দৈনিক ব্যালান্সের পর্যবেক্ষিত অনুপাত কম",
+    "label.LOWER_TAIL_LIQUIDITY": "দৈনিক ব্যালেন্সের পর্যবেক্ষিত অনুপাত কম",
     "label.complete_obligation_denominator_unknown": (
         "পরিশোধের ইতিহাস পাওয়া যায়নি — বিল ও কিস্তি পরিশোধের সম্পূর্ণ ইতিহাস নেই"),
     "label.payment_record_incomplete; absence_is_not_nonpayment": (
@@ -608,13 +621,13 @@ _BN: dict[str, str] = {
     "label.no_verified_obligations_due": "এই সময়ে পরিশোধযোগ্য কোনো যাচাই করা দেনা নেই",
     "label.no_verified_payments": "যাচাই করা কোনো পরিশোধের রেকর্ড নেই",
     "label.incomplete_or_invalid_daily_balance_history": (
-        "ব্যালান্সের ইতিহাস পাওয়া যায়নি — সম্পূর্ণ ও সঠিক দৈনিক ব্যালান্স নেই"),
+        "ব্যালেন্সের ইতিহাস পাওয়া যায়নি — সম্পূর্ণ ও সঠিক দৈনিক ব্যালেন্স নেই"),
     "label.incomplete_cash_observation": "নগদ প্রবাহের ইতিহাস অসম্পূর্ণ",
     "label.incomplete_cash_observation; totals cover verified evidence only": (
         "নগদ প্রবাহের ইতিহাস অসম্পূর্ণ — মোট অঙ্ক শুধু যাচাই করা প্রমাণের"),
     "label.CV uses attested complete days only; unobserved days omitted": (
         "জমার ওঠানামা শুধু সম্পূর্ণ পর্যবেক্ষিত দিনের ভিত্তিতে; পর্যবেক্ষণহীন দিন বাদ দেওয়া হয়েছে"),
-    "label.observed_values_only": "শুধু পর্যবেক্ষিত ব্যালান্স; সম্পূর্ণ ইতিহাস নেই",
+    "label.observed_values_only": "শুধু পর্যবেক্ষিত ব্যালেন্স; সম্পূর্ণ ইতিহাস নেই",
     "label.no_verified_coverage_supplied": "যাচাই করা পর্যবেক্ষণ-কভারেজ দেওয়া হয়নি",
     "label.correction_requires_fresh_coverage_and_reassessment": (
         "সংশোধিত প্রমাণের জন্য নতুন কভারেজ ও নতুন মূল্যায়ন প্রয়োজন"),
@@ -624,17 +637,21 @@ _BN: dict[str, str] = {
     "label.payment_punctuality": "সময়মতো পরিশোধ",
     "label.median_payment_delay_days": "পরিশোধে বিলম্বের মধ্যমা (দিন)",
     "label.liquidity_floor": "তারল্যের নিম্নসীমা",
-    "label.observed_minimum_balance": "পর্যবেক্ষিত সর্বনিম্ন ব্যালান্স",
+    "label.observed_minimum_balance": "পর্যবেক্ষিত সর্বনিম্ন ব্যালেন্স",
     "label.turnover_circulation_proxy": "লেনদেন আবর্তনের আনুমানিক সূচক",
     "label.coverage_days": "কভারেজের দিন",
     "label.observed_day_share": "পর্যবেক্ষিত দিনের অনুপাত",
     "label.observation_gaps": "পর্যবেক্ষণের ফাঁক",
-    "label.balance_coverage": "ব্যালান্সের কভারেজ",
+    "label.balance_coverage": "ব্যালেন্সের কভারেজ",
     "label.obligation_coverage": "দেনার কভারেজ",
     "label.reviewed_event_share": "যাচাই করা ইভেন্টের অনুপাত",
     "label.accepted_event_share": "গৃহীত ইভেন্টের অনুপাত",
 }
 
+from agrogami.ui.i18n_evaluation import EVAL_BN, EVAL_EN  # noqa: E402  (synthetic evaluation page)
+
+_EN.update(EVAL_EN)
+_BN.update(EVAL_BN)
 STRINGS: Final[dict[str, dict[str, str]]] = {"en": _EN, "bn": _BN}
 
 # Bangla glyphs fall back to Noto Sans Bengali; Latin text keeps Streamlit's default Source Sans.

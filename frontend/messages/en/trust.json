@@ -1,0 +1,288 @@
+{
+  "common": {
+    "reviewed": "Reviewed by a native Bangla speaker on our team, 25 December 2026.",
+    "updated": "Written on 24 December 2026.",
+    "source": "Source",
+    "todo": "Not measured yet"
+  },
+  "modelCard": {
+    "name": "Agrogami Risk",
+    "lead": "Agrogami Risk estimates how likely a borrower is to default, using 90 days of wallet records.",
+    "warningTitle": "These results are synthetic",
+    "warning": "Every borrower, message and default behind these numbers was invented by a computer program. The results show that the software works. They do not show how the model would perform on real people.",
+    "purposeTitle": "What it is for",
+    "purpose": "It is a demonstration for loan officers. It shows how checked wallet records can lead to a score with reasons. When the evidence is weak, no score is given. It does not approve or refuse a loan.",
+    "dataTitle": "What it learned from",
+    "data": "The model learned from 2,000 invented borrowers with 92 days of messages each. A written rule plus random chance decided who defaulted: 15.5% did. Of these borrowers, 1,200 were used for training, 400 for adjusting the probabilities and 400 for testing.",
+    "inputsTitle": "What it looks at",
+    "inputs": "These seven measures cover 90 days. The share shows how much each one moved the model's output, on average, in the test.",
+    "inputsColumn": "Measure",
+    "shareColumn": "Share",
+    "features": {
+      "payment_punctuality": "Bills paid on time",
+      "net_external_cash_flow": "Money in minus money out",
+      "inflow_cv": "How much income varies",
+      "external_inflow_total": "Money in",
+      "external_outflow_total": "Money out",
+      "active_day_share": "Days with activity",
+      "median_payment_delay_days": "Typical payment delay"
+    },
+    "resultsTitle": "Results on invented borrowers",
+    "aucHelp": "AUC measures ranking. 0.5 is the same as guessing and 1.0 is perfect. The Brier score measures how far the probabilities are from what happened, so lower is better.",
+    "modelColumn": "Model",
+    "aucColumn": "AUC, one test",
+    "seedColumn": "AUC, average of five splits",
+    "brierColumn": "Brier, one test",
+    "used": "used in the demo",
+    "models": { "lightgbm": "LightGBM", "logistic": "Logistic regression", "xgboost": "XGBoost" },
+    "testSize": "The single test had {rows} invented borrowers, of whom {defaults} defaulted. The ± figure is one standard deviation over {seeds} random splits.",
+    "similar": "The five-split averages are almost the same for all three models. The more complex model we use is not clearly better than simple logistic regression.",
+    "headlineTitle": "The two numbers to look at",
+    "headlineAuc": "AUC",
+    "headlineAucHelp": "How well it ranks risk. If you pick one borrower who defaulted and one who repaid, it gives the defaulter the higher risk about {percent} times out of 100. Guessing would give 50.",
+    "headlineBrier": "Brier score",
+    "headlineBrierHelp": "How far its probabilities are from what happened. Lower is better. Giving everyone the same average risk would score {average}, so the model is only a little better than that.",
+    "headlineNote": "Both are averages for LightGBM over five splits of invented borrowers.",
+    "errorsTitle": "How often it is wrong, and why accuracy misleads",
+    "recall": "Share of defaulters it caught",
+    "precision": "Share of flagged borrowers who defaulted",
+    "accuracy": "Share of all borrowers it got right",
+    "nobody": "Accuracy if nobody were flagged",
+    "errorsHelp": "Averages for LightGBM over five splits. Most of the borrowers it flags would have repaid. That is one reason it must not decide loans.",
+    "accuracyHelp": "The model's accuracy is {model}. Flagging nobody at all would score {nobody}, which is higher. That sounds better, but it is not useful. Only about 15 in 100 of these borrowers default, so saying “everyone will repay” is right about 85 times in 100 and still misses every person who defaults. Our model finds about half of them, and pays for it with false alarms. When few people default, accuracy rewards doing nothing, so we lead with AUC and the Brier score.",
+    "otherTitle": "Other invented groups",
+    "otherHelp": "We trained on group A and tested on two more groups from the same program. Group C was made to be under more financial stress. This does not show that the model carries over to real borrowers.",
+    "groupColumn": "Group",
+    "defaultColumn": "Defaulted",
+    "ruleColumn": "Best possible AUC",
+    "groups": { "A": "A: the original group", "B": "B: a new group, same settings", "C": "C: a stressed group" },
+    "limitsTitle": "Limits",
+    "limits": {
+      "real": "It has never been tested on real loans.",
+      "rule": "Because we wrote the default rule ourselves, the model can only rediscover our own assumptions.",
+      "wallet": "It sees wallet records only. Cash sales and informal debts can be missing.",
+      "cause": "The reasons show what moved the score. They do not prove a cause.",
+      "bureau": "The 300–850 number is our own scale. It is not a credit bureau score."
+    },
+    "fairnessTitle": "Fairness",
+    "fairness": "We do not know whether the model is fair to real people. Gender, area and similar details are never used as inputs, but leaving them out does not make a model fair. We tested our fairness-checking tool on invented group labels, which proves only that the tool runs. A real check needs consented data from real borrowers.",
+    "avoidTitle": "When not to use it",
+    "avoid": {
+      "decide": "To approve, refuse or price a real loan.",
+      "missing": "When messages are missing or still under review.",
+      "compare": "To compare people or groups.",
+      "other": "For salaried workers, farmers with seasonal income or people outside Bangladesh. It has not been tested for them."
+    }
+  },
+  "safeguards": {
+    "lead": "What we do to protect real people's records, and what we have not done yet.",
+    "panelTitle": "Totals from real records",
+    "notPublished": "Not published yet",
+    "notPublishedHelp": "These totals are not on this website.",
+    "unavailable": "The totals could not be read",
+    "unavailableHelp": "Check that the API is running and that the totals file is valid.",
+    "ownerOnly": "Shown on this computer only. The public website never receives these numbers.",
+    "people": "People who agreed",
+    "records": "Records received",
+    "transactions": "Transactions found",
+    "accepted": "Accepted",
+    "needsReview": "Waiting for review",
+    "rejected": "Rejected",
+    "withoutTransaction": "Records with no transaction",
+    "counted": "Counted on {date}",
+    "inPlaceTitle": "In place",
+    "inPlace": {
+      "separate": "Every borrower in the public database is invented. One co-owner agreed to show their own bKash records. Those are in a separate file, never in the database.",
+      "masked": "A program on the owner's computer makes that file. It hides the co-owner's name, phone, account number and transaction IDs, and other people's names and numbers. Anything it does not recognise is left out.",
+      "admin": "Only the admin access code opens those records, and names and numbers are hidden. We never send them to an AI service and never give them a risk score.",
+      "totals": "The counting script writes counts only. It leaves out names, phone numbers, amounts, dates and message text.",
+      "local": "The totals above are off by default. When they are on, they work only on the owner's computer.",
+      "git": "Private files are kept out of the code repository.",
+      "logs": "Message text and phone numbers are kept out of the logs.",
+      "history": "Corrections are added beside the original record. The original is never erased."
+    },
+    "missingTitle": "Not in place yet",
+    "missing": {
+      "consent": "There is no finished consent process for collecting real people's records. The owner must confirm consent by hand.",
+      "encryption": "Agrogami does not encrypt stored files or the database itself.",
+      "deletion": "There is no button or schedule for deleting records.",
+      "audit": "No outside expert has checked our security or privacy."
+    }
+  },
+  "realRecords": {
+    "lead": "One co-owner of Agrogami agreed to show their own bKash records here. Amounts, dates, balances and message wording are real.",
+    "hidden": "Hidden: the co-owner's name, phone, account number and transaction IDs, and every other person's name and number. The same person always has the same label, such as Person 1. Shops and banks are hidden too, because a shop can carry a person's name.",
+    "noScore": "These records never get a risk score, are never sent to an AI service and are not used as a borrower case.",
+    "adminOnly": "Only the admin access code opens this page. Sign out above, then sign in with that code.",
+    "off": "Real records are switched off on this server.",
+    "offHelp": "This is the default. The owner has to make the masked file on their own computer and add it.",
+    "invalid": "The masked file could not be read, so nothing is shown.",
+    "failed": "The records could not be loaded. Try again.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "made": "Masked file made on {date}.",
+    "counts": { "messages": "Messages shown", "rows": "Statement rows shown", "matched": "Messages found in the statement", "differ": "Messages that differ from the statement" },
+    "leftOut": "Left out: {codes} sign-in code messages, {messages} messages and {rows} statement rows that the program did not recognise well enough to hide safely.",
+    "filter": "Show",
+    "filters": { "all": "All records", "matched": "In both SMS and statement", "smsOnly": "SMS only", "statementOnly": "Statement only", "differ": "SMS and statement differ" },
+    "nothing": "No records here.",
+    "sms": "SMS",
+    "statement": "Statement row",
+    "noSms": "There is no SMS for this row. bKash does not send an SMS for every payment.",
+    "noRow": "No statement row has the same transaction ID.",
+    "agrees": "The SMS and the statement agree.",
+    "differs": "Different: {fields}.",
+    "fields": { "amount": "amount", "fee": "fee", "balance": "balance", "time": "time" },
+    "row": { "time": "Time", "type": "Type", "party": "Other side", "out": "Money out", "in": "Money in", "fee": "Fee", "balance": "Balance after" },
+    "party": { "person": "Person {number}", "shop": "Shop {number}", "bank": "Bank {number}", "own": "Own account", "hidden": "Hidden" },
+    "unknown": "Unknown",
+    "more": "Show more ({count} left)"
+  },
+  "pitch": {
+    "lead": "Agrogami helps small lenders check wallet records before they lend. It shows where each number came from, and gives no score when the evidence is weak.",
+    "todoHelp": "“Not measured yet” marks something we have not measured or have no source for.",
+    "problemTitle": "Problem",
+    "problem": {
+      "unserved": "Bangladesh had about 8 million microenterprises in the 2021 financial year. Regulated microfinance institutions served about 3.6 million of them.",
+      "gap": "IFC puts the financing gap for micro, small and medium businesses at $2.8 billion.",
+      "invisible": "Microfinance loans remain largely outside the central credit bureau, so a good repayment record often stays invisible to other lenders."
+    },
+    "solutionTitle": "Solution",
+    "solution": {
+      "evidence": "Agrogami turns wallet messages into transactions that can be traced back to their source.",
+      "honest": "It counts the same payment once, leaves out transfers between a person's own accounts, and sends unclear records to a person.",
+      "withhold": "When the evidence is weak, it says what is missing and gives no score."
+    },
+    "marketTitle": "Market",
+    "market": {
+      "lenders": "There are 906 microfinance institutions registered with the regulator.",
+      "borrowers": "They had 36.1 million borrowers and Tk 2,074.15 billion in outstanding loans in June 2026.",
+      "size": "If each of the 3.6 million microenterprises above were assessed once at our price, that would be worth {amount}. This is arithmetic, not a forecast."
+    },
+    "marketTodo": "How many of these lenders would pay for a wallet-record check. We have no interviews or survey on record.",
+    "priceTitle": "Price",
+    "price": "We plan to charge {price} for each completed assessment, and nothing when the score is withheld. No lender has tested this price.",
+    "priceCompare": "For comparison, one bank lists Tk 100 for a new credit bureau inquiry, citing a 2011 circular.",
+    "costTitle": "Cost per assessment",
+    "costIntro": "Only hosting can be estimated today. Our Azure server (Standard_B2s_v2) at ${hourly} an hour, running all month at {rate} taka per dollar, costs about {monthly} a month.",
+    "costCaption": "Hosting cost only. The monthly numbers are examples, not forecasts.",
+    "volumeColumn": "Assessments a month",
+    "hostingColumn": "Hosting cost for each",
+    "costTodo": "The full cost: a loan officer's time, support, storage, backups and messaging. None of these has been measured.",
+    "rivalsTitle": "Competitors",
+    "rivals": {
+      "nano": { "name": "City Bank and bKash nano loan", "text": "Has lent more than Tk 100 billion to 3.5 million bKash users, and scores them with bKash data. It is far ahead of us in scale. Its average loan is about Tk 3,000." },
+      "dana": { "name": "Dana Fintech", "text": "The closest to us. In 2021 it offered banks and microfinance institutions a credit score built partly from the transaction alerts on people's phones. We have not checked what it offers today." },
+      "community": { "name": "Community Bank, PriyoShop and Insights Genie", "text": "Announced AI credit scoring for small retailers in August 2025, using purchase history and psychometric data." },
+      "bureaus": { "name": "New private credit bureaus", "text": "Bangladesh Bank has issued letters of intent, and four bureaus are expected." }
+    },
+    "difference": "Our difference is that a loan officer can trace every number to a message, and that we withhold a score openly. Whether lenders will pay for that is still unproven.",
+    "tractionTitle": "Progress so far",
+    "traction": {
+      "prototype": "We have a working prototype. Its borrowers are invented.",
+      "public": "A public demo went online on 20 October 2026.",
+      "customers": "We have no paying customers and no signed lender partner.",
+      "loans": "No real loan has been assessed."
+    },
+    "startTitle": "How a lender would start",
+    "start": {
+      "talk": "See the demo with invented borrowers and agree what to test.",
+      "backtest": "Compare Agrogami with past loans whose results are known, with borrowers' consent.",
+      "pilot": "Run a pilot with 250 borrowers. Loan officers keep making every decision.",
+      "pay": "Pay per completed assessment, if the pilot is useful."
+    },
+    "startNote": "This is our plan. The backtest and the pilot have not started.",
+    "contact": "Lenders can write to us at"
+  },
+  "status": {
+    "lead": "What works, what partly works and what is not built.",
+    "checked": "Last checked on {date}. The site is still being built, so this can change.",
+    "itemColumn": "Part",
+    "stateColumn": "Status",
+    "states": { "working": "Working", "partial": "Partly working", "not_built": "Not built" },
+    "count": "{working} working, {partial} partly working, {notBuilt} not built.",
+    "meaning": "“Working” means we ran it and it did what the table says. Apart from the real-records parts, we used invented records only."
+  },
+  "terms": {
+    "lead": "Simple rules for using this demo. No lawyer has reviewed them yet.",
+    "sections": {
+      "demo": { "title": "This is a demo", "text": "Agrogami is a prototype. The borrowers and scores on the public website are invented. One page, open only with the admin code, shows a co-owner's real records with names and numbers hidden." },
+      "decisions": { "title": "Do not base a loan on it", "text": "Nothing here is a loan offer, a lending decision, a credit bureau report or financial advice." },
+      "use": { "title": "Please do not", "points": {
+        "real": "Enter real messages, statements, names or phone numbers into the public demo.",
+        "access": "Try to open records you were not given access to.",
+        "load": "Overload the site or disrupt other people's use."
+      } },
+      "service": { "title": "No promise of service", "text": "The site can change, contain mistakes or go offline at any time." },
+      "code": { "title": "Code", "text": "The code is available under the Apache License 2.0. That licence sets the terms for using the code." },
+      "responsible": { "title": "Who is responsible", "text": "Team EkaDaedalus is responsible for this site and these terms. Write to khairulhaq52@gmail.com. The law of Bangladesh applies to these terms." }
+    }
+  },
+  "privacy": {
+    "lead": "What this website keeps, and what it does not. No lawyer has reviewed this page yet.",
+    "sections": {
+      "visitors": { "title": "When you visit", "points": {
+        "cookie": "We save one cookie with your language choice. It lasts one year.",
+        "code": "If you sign in, your access code is kept in that browser tab. It is removed when you sign out or close the tab. It is sent to our server with each request, and is never put in a cookie or a web address.",
+        "attempts": "To stop people guessing codes, the server counts wrong codes for each internet address. It keeps the count in memory for 15 minutes and does not save it.",
+        "tracking": "We have not added advertising or analytics tools.",
+        "cloudflare": "The public website is designed to run through Cloudflare, which handles your connection and sees your internet address."
+      } },
+      "borrowers": { "title": "Borrower records", "text": "The borrowers on the public website are invented. Please do not send us real financial records through it. There is one exception: a co-owner agreed to show their own bKash records. Only the admin code opens them. The co-owner's name, phone, account number and transaction IDs are hidden, and so are other people's names and numbers. These records are not sent to an AI service and get no risk score." },
+      "stored": { "title": "If records are added", "points": {
+        "files": "The original message or file and the transactions read from it are saved.",
+        "history": "Corrections are saved as new versions, and older versions stay.",
+        "logs": "Message text and phone numbers are kept out of our logs.",
+        "reads": "When someone opens a borrower's record, we save which record, when, and which kind of access was used.",
+          "check": "Files and messages on the “Add evidence” page are only checked. They are read in memory, then forgotten.",
+          "trial": "When a lender opens a trial account, we keep the organisation name it types, and which made-up records its key reads.",
+          "chat": "A question in the officer chat goes to Google's Gemini service, with made-up records only. On the free tier, Google may keep it and people may read it."
+      } },
+      "sharing": { "title": "Sharing", "text": "We do not sell data. A borrower can choose a lender, what it sees and for how long, and can stop at any time. This works for invented borrowers only. No real borrower's records are shared with a lender through this website." },
+      "remove": { "title": "Removing data", "text": "You can delete the language cookie in your browser. There is no self-service way to delete records yet, and no set date for deleting them. This must be solved before we accept real borrowers." },
+      "contact": { "title": "Privacy questions", "text": "Write to khairulhaq52@gmail.com." },
+      "responsible": { "title": "Who is responsible", "text": "Team EkaDaedalus is responsible for the data on this site." }
+    }
+  },
+  "security": {
+    "lead": "What protects Agrogami today, and what is missing. It is a prototype and is not ready for real customers.",
+    "sections": {
+      "have": { "title": "What we have", "points": {
+        "access": "On the public server, borrower records need an access code. There is one code today, for the administrator. Without it, only made-up applicants open: the demo's four, and those a lender's trial key can read. Neither way can change a record.",
+        "guessing": "After 10 wrong access codes from one internet address, the server refuses more codes from it for up to 15 minutes.",
+        "reads": "Each time a borrower's record is opened, it is written to an access log.",
+        "roles": "Viewers can read. Only reviewers and administrators can change or score a record.",
+        "history": "Corrections do not overwrite the original record.",
+        "errors": "Error messages leave out private details.",
+        "prism": "The connection for AI assistants is read-only and is not open to the internet."
+      } },
+      "missing": { "title": "What is missing", "points": {
+        "login": "There are no personal accounts, passwords or two-step login.",
+        "limit": "Wrong access codes, chat questions and trial accounts are limited. Other requests are not.",
+        "encryption": "Agrogami does not encrypt stored files or the database itself.",
+        "recovery": "Backup and recovery have not been tested.",
+        "audit": "No outside expert has tested our security."
+      } },
+      "report": { "title": "Report a problem", "text": "Write to khairulhaq52@gmail.com. Please do not post private details or a working attack in public." }
+    }
+  },
+  "accessibility": {
+    "lead": "We want Agrogami to work for everyone, including on a small phone. We have not measured it against an accessibility standard yet.",
+    "sections": {
+      "have": { "title": "What we have done", "points": {
+        "language": "You can read the site in Bangla or English, and we remember your choice.",
+        "skip": "A “Skip to content” link helps people who use a keyboard.",
+        "labels": "Menus, buttons and tables have names that screen readers can use.",
+        "colour": "On our status page, words show the status as well as colour.",
+        "phone": "Pages are designed for screens 360 pixels wide."
+      } },
+      "missing": { "title": "What we have not done", "points": {
+        "screenReader": "We have not tested with a screen reader in Bangla or English.",
+        "people": "We have not tested with disabled people.",
+        "standard": "We do not claim to meet WCAG, the main web accessibility standard.",
+        "docs": "The technical documents are in English only."
+      } },
+      "report": { "title": "Tell us about a problem", "text": "Team EkaDaedalus is responsible for this site. Write to khairulhaq52@gmail.com." }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 """Interface-text localization: key parity, fallbacks, placeholders and unchanged logic identifiers."""
 from pathlib import Path
+import re
 
 import pytest
 
@@ -24,6 +25,11 @@ def test_format_placeholders_match_between_languages():
     mismatched = {key: (placeholders(STRINGS["en"][key]), placeholders(STRINGS["bn"][key]))
                   for key in STRINGS["en"] if placeholders(STRINGS["en"][key]) != placeholders(STRINGS["bn"][key])}
     assert mismatched == {}
+
+
+def test_bangla_uses_the_agreed_words_and_western_digits():
+    old = re.compile("[০-৯]|কাল্পনিক|সিন্থেটিক|সিনথেটিক|বানানো|ব্যালান্স|দৃষ্টান্তমূলক|প্রকল্প স্কোর")
+    assert {key: found for key, value in STRINGS["bn"].items() if (found := old.findall(value))} == {}
 
 
 def test_missing_bangla_key_falls_back_to_english(monkeypatch):
@@ -111,4 +117,4 @@ def test_bangla_applicant_evidence_keeps_english_sms_and_notes_it(monkeypatch):
     assert not app.exception
     assert app.text_area[0].value.startswith("SYNTHETIC: ")
     assert STRINGS["bn"]["intake.sms_english_note"] in [caption.value for caption in app.caption]
-    assert next(box for box in app.selectbox if box.label == "সিন্থেটিক উদাহরণ").value == "External inflow"
+    assert next(box for box in app.selectbox if box.label == "কৃত্রিম উদাহরণ").value == "External inflow"

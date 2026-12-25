@@ -1,48 +1,88 @@
-# Agrogami AI API
+# API
 
-Traceable underwriting from financial records traditional credit systems ignore
+The API is a FastAPI app in `src/agrogami/api/`. Swagger is at `/api/docs`, the schema is at `/api/openapi.json`, and these project documents are at `/docs`. Results are illustrative. They are not lending decisions.
 
-An explainable underwriting evidence and risk-audit workbench for thin-file credit.
+Start it with the made-up demo data:
 
-Run from repository root on Python 3.14.8:
+```powershell
+.\scripts\run_demo_api.ps1
+```
+
+This also starts Prism, which the officer chat needs. To start the API alone:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn agrogami.api.app:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-The server provides the local evidence and risk-audit workflow. Assessment outputs are illustrative and are not lending decisions or validated individual creditworthiness. Swagger: `/api/docs`; OpenAPI: `/api/openapi.json`; `/docs` renders allowlisted synchronized repository documentation. Streamlit and read-only Prism are implemented; container artifacts exist but Docker execution is unverified. A synthetic demo is publicly served through a Cloudflare Tunnel; no production deployment exists. Product branding changes do not change route contracts, authorization headers or the existing health-mode value.
+## Access
 
-| Route | Contract / authorization |
+Send an access code in the `X-Agrogami-Token` header. `AGROGAMI_DEMO_TOKENS` in the ignored `.env` file maps each code to viewer, reviewer or admin.
+
+| Situation | Answer |
 |---|---|
-| GET /health | Public safe version/mode |
-| GET /ready | Database availability and optional artifact presence; no private paths |
-| GET /docs | Allowlisted rendered project documentation; no user-selected file paths |
-| GET /api/v1/candidates/{candidate_id} | Reviewer/admin; original candidate fields and provenance for intentional review |
-| POST /api/v1/intake/sms | SMSRequest; viewer; synchronous immutable job/source/candidates and optional pending event |
-| POST /api/v1/intake/sms/bulk | `text/csv` body, header `applicant_id,provider,text` (optional `account_id`); reviewer/admin; synthetic rows only; ≤500 rows and ≤1 MB; each row runs single SMS intake and returns its own job status or rejection reason (INVALID_ROW, NON_SYNTHETIC_ROW, APPLICANT_ACCESS_DENIED); rows persist independently |
-| POST /api/v1/intake/document | DocumentRequest with base64 raster bytes and explicit synthetic marker; viewer; preprocessing and optional local extraction candidates; no upload filename/path accepted |
-| GET /api/v1/jobs/{job_id} | Viewer; intake outcome/reasons/UUIDs, not an asynchronous queue |
-| GET /api/v1/sources/{source_id} | Viewer; safe source metadata, no object path/raw bytes |
-| GET /api/v1/applicants/{applicant_id}/events | Viewer; canonical ledger versions |
-| POST /api/v1/events/{event_id}/review | Reviewer/admin; typed changes/reason/demo-safe alias; append correction |
-| POST /api/v1/candidates/{candidate_id}/review | Reviewer/admin; explicit CanonicalEvent/reason/alias; deterministic validation and immutable acceptance audit |
-| GET /api/v1/applicants/{applicant_id}/features | Viewer; aware scoring_time; optional coverage_json attestation; all three core windows |
-| GET /api/v1/applicants/{applicant_id}/feature-snapshots | Viewer; stored FeatureSnapshots as computed (scoring time and attested coverage preserved); read-only |
-| POST /api/v1/assessments | Reviewer/admin; applicant/time/coverage/window and optional predecessor |
-| GET /api/v1/assessments/{assessment_id} | Viewer; complete immutable snapshot and limitations |
-| GET /api/v1/applicants/{applicant_id}/assessments | Viewer; assessment history including automatic unscored correction snapshots |
-| GET /api/v1/assessments/{assessment_id}/explanation | Viewer; controlled evidence reasons and configured TreeSHAP metadata or null |
-| GET /api/v1/evaluations/{run_id} | Viewer; actual persisted local aggregate metrics, fairness redacted |
-| GET /api/v1/evaluations/{run_id}/fairness | Reviewer/admin; actual offline aggregate group report |
+| Wrong code, or no code on a public server | 401 |
+| 10 wrong codes from one address | 429 for up to 15 minutes, even with the right code |
+| Role is too low, or the applicant is not in the code's list | 403 |
+| No code, with `AGROGAMI_LOCAL_DEMO_MODE=true` | Read access to made-up applicants, for local use only |
 
-Set `AGROGAMI_DEMO_TOKENS` in ignored `.env` to a JSON map of secret token to viewer/reviewer/admin. Supply `X-Agrogami-Token`. No token is viewer; invalid token is 401; privileged operation without reviewer/admin is 403. Role headers grant nothing. This is not production identity, per-applicant authorization or tenant isolation.
+Admin can open every applicant. Any other code needs a list of allowed applicants in `AGROGAMI_APPLICANT_GRANTS`. A role sent in a header is ignored. This is not a full identity system.
 
-Default application has no risk model, calibrator or extraction checkpoints. Document jobs record BLOCKED_MODEL_ARTIFACT; SMS template matches require explicit ownership review. Unsupported/missing-time candidates require manual canonical facts via candidate review, never inferred ingestion dates. Job records preserve intake outcomes; later review is represented by accepted event/correction lineage rather than rewriting jobs.
+## Open routes
 
-Feature GET without a coverage attestation uses explicit unknown coverage, never assumes full statements. Assessment POST requires a supplied attestation, known before scoring. Unknown evidence returns INSUFFICIENT_EVIDENCE or NEEDS_REVIEW with null probabilities/scores. A matching local model/calibrator may support research computation; synthetic results are ILLUSTRATIVE and public benchmark borrower scoring is withheld. READY is not VALIDATED or a loan decision.
+| Route | What it returns |
+|---|---|
+| GET /health, GET /ready | Version, database state and which optional models are loaded |
+| GET /docs, GET /api/docs, GET /api/openapi.json | Documents and schema |
+| /api/v1/demo/... | Four fixed made-up applicants with their ledger, sources, checks, affordability, patterns and reasons. Read only. |
+| GET /api/v1/channels/second-country, GET /api/v1/channels/samples/... | Fixed made-up messages and sample files |
+| POST /api/v1/channels/trial/signup | A 14-day lender trial key for made-up applicants. Nobody checks the lender's name. |
+| POST /api/v1/lending/passports/verify | Checks a signed passport |
 
-Each application/API event correction automatically appends a NEEDS_REVIEW assessment snapshot with explicit unknown fresh coverage and null probabilities/scores. Earlier snapshots remain immutable and the new snapshot links its predecessor when present. Fetch applicant assessment history to find it, then explicitly reassess with verified fresh coverage. Ledger correction and assessment-journal appends use separate transactions; recovery after an interrupted second append is operational work, not an implemented production retry system.
+## Records and scores
 
-Local numerical artifact paths, SHAP background and extraction checkpoint settings are documented in .env.example and codex-handoff.md. Extraction requires explicit non-demo research mode and local manifests. Output candidates remain reviewed/normalized separately. No API payload can provide a model checkpoint, arbitrary filesystem path or protected attribute vector.
+| Route | Who | What it does |
+|---|---|---|
+| POST /api/v1/intake/sms | Reviewer | Reads one SMS and stores the source, candidates and result |
+| POST /api/v1/intake/sms/bulk | Reviewer | CSV with `applicant_id,provider,text` and optional `account_id`. Made-up rows only, up to 500 rows and 1 MB. Each row gets its own result. |
+| POST /api/v1/intake/document | Reviewer | Checks an image. Without a trained model it stops at `BLOCKED_MODEL_ARTIFACT`. |
+| GET /api/v1/jobs/{job_id} | Viewer | Result of one intake |
+| GET /api/v1/sources/{source_id} | Viewer | Safe details of a source, without its text or path |
+| GET /api/v1/candidates/{candidate_id} | Reviewer | The original values as they were read |
+| POST /api/v1/candidates/{candidate_id}/review | Reviewer | Accepts a corrected record, with a reason |
+| GET /api/v1/applicants/{applicant_id}/events | Viewer | Every version of every record |
+| POST /api/v1/events/{event_id}/review | Reviewer | Adds a correction and a fresh unscored assessment |
+| GET /api/v1/applicants/{applicant_id}/features | Viewer | 30, 60 and 90-day measures. Without a coverage statement, coverage is unknown. |
+| GET /api/v1/applicants/{applicant_id}/feature-snapshots | Viewer | Stored measures |
+| POST /api/v1/assessments | Reviewer | Scores or withholds. It needs a coverage statement. |
+| GET /api/v1/applicants/{applicant_id}/assessments | Viewer | All assessments, including the unscored ones after a correction |
+| GET /api/v1/assessments/{assessment_id} | Viewer | One stored assessment and its limits |
+| GET /api/v1/assessments/{assessment_id}/explanation | Viewer | Reasons and TreeSHAP values |
+| POST /api/v1/applicants/{applicant_id}/what-if-assessment | Reviewer | Local demo mode only. The result is marked WHAT-IF and is never saved. |
+| GET /api/v1/evaluation/report | Viewer | The saved evaluation on made-up borrowers |
+| GET /api/v1/evaluation/fairness-audit | Reviewer | The fairness check on invented groups |
+| GET /api/v1/evaluations/{run_id} | Viewer | One stored evaluation run, without fairness groups |
+| GET /api/v1/evaluations/{run_id}/fairness | Reviewer | Fairness groups of that run |
 
-Validation errors are sanitized (422), unknown records 404, immutable conflicts 409 and storage outages 503. Source metadata is allowlisted. The local server command disables request access logs. A production service needs authenticated applicant authorization, transport security, limits, retention/consent policies and deployment verification before real financial use.
+"Reviewer" also means admin. In local demo mode, a caller without a code may also add made-up SMS and images.
+
+## Web app routes
+
+| Prefix | Who | What it does |
+|---|---|---|
+| /api/v1/evidence | Access code | Officer console: ledger, sources, checks, affordability and patterns |
+| /api/v1/borrower | Access code | Borrower home, loan monitoring, seasonal income and money from abroad |
+| /api/v1/lending | Access code or lender key | Consents, access log, passports, lender desk. `/shared` accepts a lender key only and checks consent on each request. |
+| /api/v1/chat | Access code | Officer chat about made-up applicants |
+| /api/v1/channels/check | Access code | Reads a statement or SMS in memory, answers and forgets it |
+| /api/v1/channels/trial | Trial key | What a trial lender may read |
+| /api/v1/operations/status | Access code | Server, worker and load test status |
+| /api/v1/trust/real-totals | Local computer only | Counts of consented real records |
+| /api/v1/trust/real-records | Admin only | The masked records of one consenting co-owner. Off unless its file is set. |
+
+The API has no route that adds a statement to an applicant's ledger.
+
+## Errors
+
+A bad request gives 422, a missing record 404, a conflict 409 and a storage problem 503. Error messages do not repeat the input or show file paths. Request access logs are off in the commands above, because they could contain identifiers.
+
+No request can name a model file, a file path or a protected detail.

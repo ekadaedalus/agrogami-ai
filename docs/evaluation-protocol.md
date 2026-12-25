@@ -1,6 +1,22 @@
-# Evaluation protocol boundary
+# Evaluation protocol
 
-Current evaluation includes deterministic core tests, backend integration, fake extraction adapters, tiny synthetic numerical model/calibration experiments and optional native-tree/TreeSHAP/Fairlearn smoke tests. See codex-handoff.md for executed results. No real-data or public benchmark has been run and no trained financial extraction checkpoint exists.
+## What has been evaluated
+
+`scripts/evaluate_models.py` compares logistic regression, LightGBM and XGBoost on 2,000 made-up borrowers and saves `data/evaluation/report.json`. It repeats a 60/20/20 split with five seeds, and also covers cross-validation, calibration, feature groups, shorter windows and two more made-up populations.
+
+| Model | Mean AUC over five splits | One canonical split |
+|---|---|---|
+| Logistic regression | 0.702 ± 0.028 | 0.744 |
+| LightGBM, used in the demo | 0.700 ± 0.027 | 0.749 |
+| XGBoost | 0.700 ± 0.027 | 0.744 |
+
+The canonical split is at the favourable end, so quote the mean. The three models are about equal. We wrote the rule that decides who defaults, so these numbers show only how much of our own rule each model finds. They say nothing about real repayment.
+
+`scripts/audit_synthetic_fairness.py` runs the fairness measures on invented group labels. It shows that the tool runs. It is not evidence that the model is fair.
+
+No test against real repayments and no public benchmark has been run. No trained document model exists.
+
+## Rules for a real evaluation
 
 Before downstream models: obtain consented evidence, annotate canonical facts and uncertain fields with source locations, validate inter-reviewer consistency, define temporal train/validation/test splits and preserve availability timestamps. Evaluate extraction independently from reconciliation and predictive performance. Only then evaluate calibration, errors, coverage and protected-group fairness with adequate data. Record actual versions, seeds and results; never use invented numbers or a synthetic fixture score as predictive evidence.
 
@@ -12,8 +28,8 @@ All metrics must identify target, scope, dataset, sample membership, versions, u
 
 TreeSHAP uses raw binary model margin, declared reference/background and feature definitions. Require base+contributions to equal native target within documented numerical tolerance. Do not label those contributions as calibrated probability, project score or causality. Controlled explanation reasons separately verify evidence/coverage and retain event/source lineage.
 
-## Local workbench software verification
+## Software tests
 
-Default tests include Streamlit AppTest for all ten pages and the intake/review/feature/assessment/audit workflow, typed HTTP client/service integration, immutable correction history, candidate authorization, source scope, docs escaping and four-tool Streamable HTTP protocol with fairness restrictions. These are synthetic software tests, not representative extraction or underwriting validation.
+The Python tests cover intake, review, measures, scoring, sharing, the officer chat, Prism, the web app's routes and the older Streamlit pages. The web app has its own unit and browser tests. They use made-up records. They show that the software works, not that a score is right.
 
-python -m scripts.verify_local_runtime launches API/UI/Prism with isolated temporary storage, verifies readiness/project docs/synthetic flow and official MCP SDK reads, then stops owned processes. This is internal protocol testing, not external Codex/Claude reuse, which is recorded separately in docs/evidence/mcp-invocations.md. Docker is unavailable; no container build/runtime claim is supported. Default tests need no network, checkpoints, external MCP/CloudCamp or PostgreSQL.
+python -m scripts.verify_local_runtime launches API/UI/Prism with isolated temporary storage, verifies readiness/project docs/synthetic flow and official MCP SDK reads, then stops owned processes. Calls from outside MCP clients are recorded in docs/evidence/mcp-invocations.md. The default tests need no network, trained model or PostgreSQL. The PostgreSQL storage tests run only when `AGROGAMI_TEST_POSTGRES_URL` is set.

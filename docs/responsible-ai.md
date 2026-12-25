@@ -1,21 +1,44 @@
 # Responsible use
 
-The system computes descriptive evidence features and supports scoped numerical research models; it has no validated repayment predictor or automated credit decision. Incomplete records can reflect access barriers, provider availability or documentation practices. Preserve unknowns, review reasons and contributor IDs. Variability, missing receipts and sparse digital activity do not imply inability or unwillingness to repay.
+## What Agrogami is for
 
-Protected audit attributes are separately persisted with consent metadata and are excluded from baseline feature APIs. This separation is tested software behavior, not a fairness certification. Real-data use requires informed consent, lawful purpose, minimization, retention policy and access controls. No consent system or encryption/key management is implemented; local demo reviewer authorization exists but is not production identity.
+Agrogami helps a loan officer check wallet records. It shows a score with reasons, or explains why there is no score. **A person makes every loan decision.** No part of the system approves, refuses or pays out a loan.
 
-Human corrections preserve original records, candidates and lineage. Reviewer aliases are synthetic/demo-safe labels, not authentication. Ordinary logging accepts only a fixed operation vocabulary, UUID record ID and schema version. Never print raw inputs, private identifiers, environment secrets or database connection strings. Custom private-data/cache directories must remain outside source control (use ignored defaults or paths outside the repository).
+Do not use it to decide a real loan, to set a price for one, or to compare people or groups.
 
-Future evaluation must use consented annotated data, temporal splits and point-in-time evidence. Fairness analysis must examine subgroup coverage, calibration and errors with sufficient sample sizes; do not infer fairness from excluding protected attributes. Provide explanations and review/appeal paths before operational use. No real applicant outcome, model performance or fairness evidence exists here.
+## Missing evidence
 
-Second-pass governance: model artifacts declare experiment scope and original target. Public benchmarks cannot score Agrogami borrower assessments; synthetic results remain ILLUSTRATIVE. Incomplete/review evidence withholds probabilities/display scores. READY is a complete research computation, not a VALIDATED lending state. The project score is not FICO or bureau-equivalent and must not be presented as approval, creditworthiness or calibrated evidence by itself.
+Missing records can have ordinary causes: a new phone, a deleted message, cash sales or a payment that sends no SMS. So missing means unknown. It is never counted as zero, and it never lowers a score. Little activity or changing income does not show that a person cannot or will not repay.
 
-TreeSHAP associations are not causal explanations. Controlled reasons cannot infer lateness from missing receipts. Protected group membership is never inferred and is supplied only to offline auditing; restricted fairness endpoints keep group labels out of viewer evaluation responses. Wilson intervals and small-group flags do not establish parity. ThresholdOptimizer changes research classification thresholds only, not production lending policy.
+When evidence is weak or under review, the score stays empty and the page says what to add. A missing receipt is never used as proof of a late payment.
 
-Demo viewer/reviewer/admin tokens provide a local workflow boundary. They are not production identity, applicant isolation, secure consent or review authority verification. Never commit tokens. Run locally with access logging disabled; request validation and storage errors return sanitized messages, not raw inputs/paths. Real deployment needs production authorization, security review, retention/deletion/consent operations and independent model validation.
+## Scores and reasons
 
-## Local UI and Prism safeguards
+- Every model states its scope. A score from made-up training data is always marked `ILLUSTRATIVE`.
+- A model trained on a public dataset cannot score an Agrogami applicant.
+- `READY` means that a calculation is complete. It does not mean that a lender may rely on it.
+- TreeSHAP reasons show what moved the model. They are not causes and not legal reasons for a refusal.
+- The 300–850 scale is our own. It is not a credit bureau score.
 
-The secondary Demo environment notice, artifact scope, review/insufficient status, null scores and project-score limitations remain visible. Agrogami does not represent sample outputs as validated lending decisions. Real underwriting-performance and fairness claims require representative pre-application records linked to mature repayment outcomes. Assessment withheld explains insufficient evidence without substituting a low score. Human-readable summaries retain exact codes and complete records in Technical evidence; they do not modify backend status or financial values. Only actual stored explanation/evaluation reports are displayed. Original candidate displays are intentional reviewer/admin evidence review; they must not become routine logs. Prism returns minimized accepted ledger/stored assessment data and restricted aggregate fairness, not raw source bytes or row-level protected attributes.
+## Generative AI
 
-External CloudCamp guidance must never receive product data. Internal official SDK verification does not prove external client reuse. No UI interaction is an approval, automated disbursement or validated creditworthiness decision. Local demo roles remain dataset-wide rather than production applicant authorization.
+Only the officer chat uses a generative model (Gemini). It covers made-up applicants only. It must cite the records it uses, and the server checks each citation and number. It cannot change a record or a score. When there is no usable answer, the chat shows the matching records and says so.
+
+Message reading, money totals, scores, reasons and fairness numbers never use a generative model.
+
+## Fairness
+
+Gender, area and similar details are kept apart, for offline checks only. The model never receives them, and the system never guesses them. Leaving them out does not make a model fair. We ran the fairness tool on invented group labels, which shows only that the tool runs. A real check needs consented data from enough real borrowers in each group.
+
+## Consent and privacy
+
+- Applicants in the public demo are made up.
+- One co-owner agreed to show their own bKash records. Names, numbers and transaction IDs are hidden, only the admin code opens them, they get no score, and they never go to an AI service.
+- A borrower can choose a lender, the parts to show and the number of days, and can stop at any time. Each lender view is logged. This works for made-up applicants only.
+- Logs do not contain message text, phone numbers, amounts or access codes.
+
+Before Agrogami handles real applicants it needs informed consent, a lawful purpose, a deletion process, encryption, personal accounts, a security review and a way for people to appeal.
+
+## Corrections
+
+A correction is added beside the original, with a reviewer alias and a reason. The original record and the old assessment stay. The new assessment has no score until a person assesses again.

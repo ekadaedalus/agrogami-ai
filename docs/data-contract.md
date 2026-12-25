@@ -1,10 +1,10 @@
 # Canonical data contract v1.0
 
-The original contracts below remain unchanged. New second-pass contracts live outside schemas/contracts.py.
+This document describes the typed records that every part of Agrogami uses. The core contracts are in `src/agrogami/schemas/contracts.py`. The model and backend contracts are next to the code that uses them.
 
 ## Backend / model contracts
 
-SMSResult retains a CandidateExtraction, review status/reasons and nontransaction flag. Exact matches extract amount, fee, balance, type, reference, optional counterparty and explicit date/time/offset; missing timezone/time is never filled from ingestion time. Source offsets remain half-open and hash-linked. Actual production-provider templates are not supported.
+SMSResult retains a CandidateExtraction, review status/reasons and nontransaction flag. Exact matches extract amount, fee, balance, type, reference, optional counterparty and explicit date/time/offset; missing timezone/time is never filled from ingestion time. Source offsets remain half-open and hash-linked. The `synthetic` templates are invented. `extraction/bkash.py` (`bkash-real-v1`) and `extraction/bkash_statement.py` (`bkash-statement-v1`) read bKash wording and statement PDFs, and were tried on one consenting person's records only.
 
 TokenSample preserves dataset/sample identity, text, tokens, aligned source offsets and valid BIO labels. Labels are O plus B/I variants for AMOUNT, FEE, BALANCE, DATE, TIME, TXN_ID, COUNTERPARTY and TXN_TYPE. I-X can follow only B-X/I-X. Viterbi decoding chooses valid sequences; it does not silently reinterpret invalid monetary facts. DocumentAnnotation stores declared local image, text or words/normalized boxes/BIO labels. Layout base weights without financial label metadata are rejected.
 
@@ -24,7 +24,7 @@ AssessmentSnapshot contains assessment/applicant/time/status, evidence version I
 
 Job exposes safe UUIDs, candidate IDs, optional pending event ID, terminal/review/blocker status/reasons/time. It does not expose raw bytes or private storage paths. CandidateAcceptance records original candidate, new accepted event, reason/reviewer/time; reviewer-supplied canonical facts must pass deterministic rules and preserve source identity/hash. EvaluationRun stores actual locally computed aggregate metrics, explicit dataset/scope/limitations and optional separately restricted fairness report. No evaluation exists by default.
 
-## Preserved canonical event contract
+## Canonical event contract
 
 Authoritative implementation: src/agrogami/schemas/contracts.py. Contracts forbid extra fields and attribute mutation. Monetary inputs accept Decimal, integer or decimal strings; floats and nonfinite values are rejected for amount/fee/balance. Datetimes must be timezone-aware and canonical event timestamps normalize to UTC. UUIDs identify records; intake generates UUID4, synthetic fixtures use stable UUID5.
 

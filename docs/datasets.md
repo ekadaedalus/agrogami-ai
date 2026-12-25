@@ -1,6 +1,8 @@
 # Dataset contracts and limits
 
-No dataset has been downloaded or evaluated in this repository. Local adapters require caller-supplied files and original dataset/target identity. Public credit benchmarks, extraction benchmarks and synthetic Agrogami records must remain separate experiments.
+**There are readers for five public datasets, but none of them has been downloaded, tested with real files or evaluated here.** Every result in this repository comes from made-up borrowers, whose data card is `data/synthetic/DATA_CARD.md`.
+
+Each reader needs a file that you supply, together with the original name and target of the dataset. Public credit data, document data and Agrogami's made-up records must stay in separate experiments.
 
 | Dataset | Original task / implemented local adapter | Boundary |
 |---|---|---|
@@ -20,6 +22,8 @@ TokenSample JSONL contains sample_id, dataset_id, original text, tokens, matchin
 
 BanglaWriting's normalized manifest uses sample_id, image_reference (relative to root) and transcript. FUNSD loads original form JSON via `load_funsd_annotation`; label/relationship identity is retained for separate benchmark evaluation. Berka CSV normalization and joins are a caller-authored experiment with documented availability cutoffs, not an implemented end-to-end underwriting validation.
 
-## Local product scope
+## What the product uses
 
-UI sample scenarios are invented SYNTHETIC SMS records, not public dataset benchmarks or real provider evidence. Uploaded raster scope is explicitly persisted. Stored evaluation artifacts retain dataset identity/target/scope and are not fabricated to populate UI charts. No public dataset is downloaded by the application/tests.
+The demo and the tests use made-up SMS, statements and borrowers only. The app and the tests never download a dataset. Saved evaluation files name their dataset, target and scope.
+
+One co-owner's real bKash records were read with consent. They are not in this repository, are not a dataset for training or testing, and get no score.
