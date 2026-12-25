@@ -186,7 +186,7 @@ Synthetic applicants only. None of these rows is evidence about real borrowers o
 | Docker and PostgreSQL run on the Azure server | DEMONSTRATED_WITH_SYNTHETIC_DATA | Reported by the team, checked 2026-12-24 (frontend/src/components/trust/status.json). Not visible from outside without a code. Steps: docs/deployment.md |
 | Applicant data needs an access code on the public server | DEMONSTRATED_WITH_SYNTHETIC_DATA | Without a code, `/api/v1/evidence/applicants`, `/api/v1/operations/status` and `/api/v1/trust/real-records` answer 401 (2026-12-25). The four demo applicants and what a trial key can read are open on purpose |
 | Limit on wrong access codes: 10 for each address, then up to 15 minutes | TESTED | src/agrogami/attempts.py; tests/integration/test_access_control_and_log.py. Counts are kept in memory and start again after a restart |
-| Load test: 1,552 requests in 30 seconds, 10 visitors at once, 0 errors | DEMONSTRATED_WITH_SYNTHETIC_DATA | Reported by the team. Tool: deploy/load_test.py. The result file is not in this repository. One short test; it does not show behaviour with many more visitors |
+| Load test, 25 December 2026: 1,569 requests in 30 seconds, 10 visitors at once, 0 errors | DEMONSTRATED_WITH_SYNTHETIC_DATA | Reported by the team. Tool: deploy/load_test.py. The result file is not in this repository. One short test; it does not show behaviour with many more visitors |
 | Backup and recovery | PLANNED | Steps are in docs/deployment.md; never tested |
 
 ### Real records of one consenting co-owner

@@ -29,7 +29,7 @@
 
 This is one person only. The records are private, so nobody can repeat these counts from this repository. The counting script is `scripts/count_real_records.py`.
 
-**Load test, reported by the team:** 1,552 requests in 30 seconds with 10 visitors at once and 0 errors. The result file is not in this repository. The tool is `deploy/load_test.py`.
+**Load test, reported by the team, 25 December 2026:** 1,569 requests in 30 seconds with 10 visitors at once and 0 errors. The result file is not in this repository. The tool is `deploy/load_test.py`.
 
 **Not done:** any test against real repayments, any use by a lender, a legal review, an outside security review, tests with the five public datasets, sign-in for borrowers, encryption, deletion, tested backups, and trained models for photos and handwriting.
 

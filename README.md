@@ -131,7 +131,7 @@ More detail: [architecture](docs/architecture.md), [responsible AI](docs/respons
 |---|---|---|
 | Python tests, 25 December 2026 | 888 passed, 18 skipped, 3 left out | Made-up data. The skipped tests need a PostgreSQL server. The other three need a trained model file. |
 | Web app unit tests, 25 December 2026 | 151 passed | They run without a browser or a live server. |
-| Load test | 1,552 requests in 30 seconds, 10 visitors at once, 0 errors | One short test. It does not show how the site behaves with many more visitors. |
+| Load test, 25 December 2026 | 1,569 requests in 30 seconds, 10 visitors at once, 0 errors | One short test. It does not show how the site behaves with many more visitors. |
 | Risk model | Mean AUC 0.70 over five splits | **Made-up borrowers only.** 0.5 is guessing and 1.0 is perfect. |
 | Real bKash SMS from one consenting co-owner | 68 of 68 read | One person only. |
 | The same person's bKash statement | 87 transactions, January to December 2026 | No score was given. |
