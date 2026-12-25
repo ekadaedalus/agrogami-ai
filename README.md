@@ -236,7 +236,7 @@ Tests use made-up records with fixed IDs and times. `src/agrogami/fixtures.py` c
 |---|---|---|
 | Mohammad Khairul Haque | Team leader, backend and lead AI/ML engineer | API, SMS reading, ledger, Prism, deployment, models and reasons |
 | Fahima Mehzabeen | UI/UX and frontend developer | Interface, applicant and reviewer flows, accessibility, Bangla and English text |
-| Tanzida Haque | Presentation and communication lead | Pitch, demo story, submission and documents |
+| Mashuk Sultan | Domain expert | Helps present the project |
 | Sabah Tabassoom (NRB) | Business analyst and data scientist | Problem and user definition, measures of success, product strategy, review of credit rules and responsible AI |
 
 Built for the **Idea to Unicorn** track of the International AI Builders Congress 2026.
