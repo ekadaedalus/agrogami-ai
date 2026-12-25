@@ -8,7 +8,7 @@ Last updated on 25 December 2026. The short version is in the README.
 - **No real repayments.** The score has never been compared with loans that were or were not repaid.
 - **No lender.** No lender has used Agrogami, and nobody has tested the price.
 - **No outside review.** No lawyer has read the terms and privacy pages. No outside expert has checked the security.
-- **No public dataset results.** There are readers for five public datasets, but we have not downloaded or tested any of them.
+- **No public dataset results, by choice.** The three public credit sets come from Taiwan, Germany and the Czech Republic. People there earn and repay differently, so results there would not show that Agrogami is fair to people in Bangladesh. The code to read them, and two document sets, is included, but we have not downloaded or tested any of them.
 - **No proof of fairness.** The fairness check has run only on invented group labels.
 
 ## The model
@@ -25,7 +25,7 @@ Last updated on 25 December 2026. The short version is in the README.
 - The bKash readers were tried on one person's records. The Nagad-like templates are invented. The M-PESA wording follows examples published by developers and was never compared with real messages.
 - SMS alone can miss payments. In the one real case, 35 of 42 outgoing payments had no SMS.
 - The code can add statement rows to a ledger, but no web page or API route does it. The "Add evidence" page checks a file and forgets it.
-- Photos are checked for size and readability only. No trained model for receipts, notebooks or Bangla handwriting is included.
+- Reading photos of receipts and notebooks is not switched on. The code is there, but it still needs a trained model. Today photos are checked for size and readability only.
 - Agrogami does not check that a message or statement is genuine. It checks that the numbers agree.
 
 ## Measures

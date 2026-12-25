@@ -149,10 +149,10 @@ The model learned from 2,000 made-up borrowers. We wrote the rule that decides w
 - The score has **never been tested on real repayments**.
 - **No lender has used Agrogami.** We have no customers.
 - No lawyer has reviewed it, and no outside expert has checked its security.
-- We have readers for five public datasets, but we have not tested with any of them.
+- **We chose not to test on foreign credit data.** The public sets come from Taiwan, Germany and the Czech Republic. People there earn and repay differently, and we want to be fair to people in Bangladesh. The code to read them is included.
 - We do not know whether the model is fair to real people.
 - Sharing works for made-up applicants only. Borrowers do not have their own sign-in yet.
-- Reading photos of receipts and notebooks does not work yet. No trained model is included.
+- **Reading photos of receipts and notebooks is not switched on.** The code is there, but it still needs a trained model.
 - Stored files and the database are not encrypted by Agrogami, and there is no button to delete records.
 
 The full lists are in [limitations](docs/limitations.md) and the [claims register](docs/claims-register.md).

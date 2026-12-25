@@ -53,10 +53,11 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+      # The code may read the withheld applicant and Rahim, because the load test asks for Rahim.
       - name: Synthetic settings
         run: |
           printf '%s\n' 'POSTGRES_PASSWORD=syntheticci' 'AGROGAMI_DEMO_TOKENS={"synthetic-ci":"viewer"}' \
-            'AGROGAMI_APPLICANT_GRANTS={"synthetic-ci":["fcba6da1-0b92-4a08-a776-664830b25a37"]}' > .env
+            'AGROGAMI_APPLICANT_GRANTS={"synthetic-ci":["fcba6da1-0b92-4a08-a776-664830b25a37","600bbe3a-8b59-52ab-99d1-dc12d222b438"]}' > .env
       - run: docker compose build
       - name: Build a small synthetic demo folder (no risk model)
         run: |
